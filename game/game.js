@@ -40,7 +40,7 @@
     if (ground) Object.assign(s, { ground: true, up: false, rise: 0, speed: 0, climbAngle: 0, throttle: 0 });
     input.throttle = s.throttle; leaving = landing = wasInside = false; place = null; input.guide = null; stood = ground ? 1.2 : 0; clock = done = drag = dragged = 0; glide = null;
     leg = 0; puffed = false; pinked = false; Legs.veil(false);
-    fresh(from); called = ''; course.shape(s.wing, s.motor); world.view = null; world.stage.reset(); if (from) rejoin(from); world.setWing(s.wing); world.pilot.dress(Player.get(), GEAR.motors[motorId]); world.draw(s, 0, true); show('fly'); document.activeElement?.blur();
+    fresh(from); called = ''; course.shape(s.wing, s.motor); world.view = null; world.stage.reset(); world.sky(Conditions.pick(course.id, course.trip)); if (from) rejoin(from); world.setWing(s.wing); world.pilot.dress(Player.get(), GEAR.motors[motorId]); world.draw(s, 0, true); show('fly'); document.activeElement?.blur();
     $('vsTxt').textContent = course.finishS ? 'time' : 'ft/min';
     say(from ? 'Take two!' : ground ? (seasoned() ? 'Walk it up!' : 'Here comes the wing. Hands off for now') : 'Have fun', ground && !from ? 4 : 2.2); News.tell('start', { level: course.id, length: course.trip, daily: Daily.on(course.trip), wing: wingId, motor: motorId, restarted: !!from });
   };
@@ -315,7 +315,7 @@
   let own = null;   // the player's own wing and motor, while a daily flight has them on loaned gear
   const showMenu = () => {
     if (own) [wingId, motorId] = own; own = null;
-    posed = course.points.find(LEVELS[course.id].pose || ((p, i, all) => i > all.length * 0.2)) || course.points[Math.floor(course.points.length / 2)]; show('menu'); Legs.veil(false); world.stage.reset(); world.stage.leg(posed.leg); hover('hero', true); screens.menu(); News.tell('menu');
+    posed = course.points.find(LEVELS[course.id].pose || ((p, i, all) => i > all.length * 0.2)) || course.points[Math.floor(course.points.length / 2)]; show('menu'); Legs.veil(false); world.stage.reset(); world.sky('clear'); world.stage.leg(posed.leg); hover('hero', true); screens.menu(); News.tell('menu');
   };
   // The pilot hanging under the wing behind the menu. The camera (hero, face, wing or motor) glides to a new view unless it's a cut.
   const hover = (view, cut, wing = wingId, motor = motorId) => {

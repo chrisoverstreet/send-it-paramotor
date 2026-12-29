@@ -27,9 +27,9 @@
       uniforms: art.water.uniforms,
       vertexShader: `attribute float deep;attribute float shore;uniform float clock;varying vec3 w;varying float d;${WAVE}void main(){off=shore;float up=wave(off,position.z)*1.5+.13*sin(clock*.8+position.z*.02)*(1.-smoothstep(10.,40.,off));d=deep+min(up,.2);w=position;w.y+=up;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
       fragmentShader: art.water.fragmentShader.replace('void main(){', WAVE + 'void main(){').replace('float edge=d+', `float rise=wave(off,w.z),lace=texture2D(noise,w.xz*vec2(.11,.06)+vec2(clock*.03,0.)).b;
-        c=mix(c,vec3(.62,.93,.86),smoothstep(.16,.2,rise)*.55);
-        c=mix(c,vec3(1.,.995,.96),smoothstep(.4,.43,rise+(lace-.5)*.5));
-        float lag=wave(off-5.,w.z);c=mix(c,vec3(1.,.995,.96),smoothstep(.3,.33,lag)*smoothstep(.55,.58,lace)*.8);
+        c=mix(c,vec3(.62,.93,.86)*mdLight,smoothstep(.16,.2,rise)*.55);
+        c=mix(c,vec3(1.,.995,.96)*mdLight,smoothstep(.4,.43,rise+(lace-.5)*.5));
+        float lag=wave(off-5.,w.z);c=mix(c,vec3(1.,.995,.96)*mdLight,smoothstep(.3,.33,lag)*smoothstep(.55,.58,lace)*.8);
         float edge=d+`)
     });
     const o = new T.Mesh(g, material); o.frustumCulled = false; group.add(o);

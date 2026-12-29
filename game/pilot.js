@@ -43,6 +43,18 @@ globalThis.makePilot = ({ T, art, toon, join, INK }) => {
     eyes.add(new T.Mesh(join(h.pair(d => glow ? [[ball(r), glow, ...at(d, yaw, 0.07)]] : dark ? [[ball(r), INK, ...at(d, yaw, 0.005)], [ball(r * 0.36, 6, 5), 0xffffff, at(d, yaw, 0.045)[0] - 0.012, 0.016, at(d, yaw, 0.045)[2]]]
       : [[ball(r), 0xffffff, ...at(d, yaw, 0)], [ball(r * 0.5, 10, 8), INK, ...at(d, yaw - 0.05, r * 0.68)], [ball(r * 0.17, 6, 5), 0xffffff, at(d, yaw, r)[0] - 0.014, 0.018, at(d, yaw, r * 1.14)[2]]])), glossy)); eyes.children[0].add(new T.Mesh(eyes.children[0].geometry, ink)); eyes.visible = false;
   };
+  // A white light strip around the cage, for flying at night, like the LED kits real pilots tape to the hoop: always lit all the way
+  // around, with two bright streaks and fading tails chasing each other. A thin tube, and its glow on a flat ring behind it, in one draw.
+  // It comes up with the headlamp (mdLamp), and world.js hides it in daylight.
+  const strip = new T.ShaderMaterial({ uniforms: { clock: art.clock }, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor,
+    vertexShader: 'attribute vec2 off;varying vec2 r;void main(){r=off;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    // r.x runs across the strip, r.y once around it. tail is 1 at the front of a streak and fades to 0 behind it.
+    fragmentShader: 'uniform float mdLamp,clock;varying vec2 r;void main(){float tail=1.-fract(r.y*2.+clock*1.7),hot=pow(tail,1.7)*smoothstep(0.,.05,1.-tail),core=1.-smoothstep(.10+.12*hot,.17+.14*hot,abs(r.x)),glow=pow(max(0.,1.-abs(r.x)),2.2)*(.12+1.1*hot);gl_FragColor=vec4(mix(vec3(.80,.90,1.)*glow,mix(vec3(.40,.46,.60),vec3(1.),min(1.,hot*1.25)),core),max(core*.92,glow*.35))*mdLamp;}' }); strip.glows = true;
+  const lights = (cage, y) => {
+    const WIDE = 0.34, N = 64, p = [], off = [], index = []; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, k = i * 3; for (const o of [-1, 0, 1]) { p.push(Math.cos(a) * (cage + o * WIDE), y + Math.sin(a) * (cage + o * WIDE), 0.82); off.push(o, i / N); } if (i) index.push(k - 3, k, k - 2, k - 2, k, k + 1, k - 2, k + 1, k - 1, k - 1, k + 1, k + 2); }
+    const tube = new T.TorusGeometry(cage, 0.045, 5, N), from = p.length / 3, t = tube.attributes.position; for (let i = 0; i < t.count; i++) { p.push(t.getX(i), y + t.getY(i), 0.82 + t.getZ(i)); off.push(0, (i % (N + 1)) / N); } index.push(...Array.from(tube.index.array, i => i + from)); tube.dispose();
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('off', new T.Float32BufferAttribute(off, 2)); g.setIndex(index); const o = new T.Mesh(g, strip); o.renderOrder = 6; o.frustumCulled = false; return o;
+  };
   const buildMotor = ({ cage, hoop, tank, engine, blades, tip }) => {
     const y = 0.42, small = cage * 0.52;
     const net = new T.Mesh(join([
@@ -50,6 +62,7 @@ globalThis.makePilot = ({ T, art, toon, join, INK }) => {
       ...Array.from({ length: 6 }, (_, i) => { const a = i / 6 * Math.PI * 2; return [tube(0.012, cage * 0.86, 4), hoop, Math.cos(a) * cage * 0.57, y + Math.sin(a) * cage * 0.57, 0.56, 0, 0, a + Math.PI / 2]; }),
       ...Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2 + 0.39; return [tube(0.016, 0.22, 4), hoop, Math.cos(a) * cage, y + Math.sin(a) * cage, 0.67, Math.PI / 2]; })
     ]), wire); pilot.add(net);   // the cage stays thin, with no outline, so you can see the pilot through it
+    if (T === THREE) pilot.add(P.lights = lights(cage, y));   // the player's own cage only, not other pilots (flyers.js)
     const long = cage * 0.79; P.prop = new T.Mesh(join(Array.from({ length: blades }, (_, i) => { const a = i / blades * Math.PI * 2; return [slab(long, 0.11, 0.025), (x, y, z, c) => c.set(x > long * 0.32 ? tip : INK), Math.cos(a) * long * 0.52, Math.sin(a) * long * 0.52, 0, 0.35, 0, a]; })), glossy); P.prop.add(new T.Mesh(P.prop.geometry, ink)); P.prop.position.set(0, y, 0.68); pilot.add(P.prop);
     P.disc = new T.Mesh(new T.CircleGeometry(cage * 0.86, 32), haze); P.disc.position.set(0, y, 0.7); pilot.add(P.disc);
     const big = cage / 0.86;

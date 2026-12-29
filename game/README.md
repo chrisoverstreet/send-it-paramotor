@@ -284,3 +284,11 @@ Every 3 to 5 flights the pilot lets go of one toggle, holds out a selfie stick a
 ## Report and block
 
 `account/safety.js`. Any list that shows another player puts `Safety.more(p)` in the row: the three dots that open Report and Block. `p` needs a `name` and either `tag` (an account) or `phone` (someone in a group flight). After a block or an unblock it tells News `blocked`, and the list should draw itself again. Someone blocked in a group flight comes through `fit` in group.js with `blocked: true`: no name, not drawn in the air, no radio calls. A new place that shows other people's names needs the dots too, since Apple requires it.
+
+## Changing conditions
+
+`conditions.js`: clear, sunset, windy, night and fog on every level. Only the picture changes, never handling, points or obstacles, so all of them share a leaderboard.
+- Which one: clear until a level is finished once, then the next in the list after each finish. The daily and group flights go by the date, the same for everyone. `first` and practice are always clear. The buttons on the Settings page (`#skies`) fix one for good; "Mix it up" is this rotation.
+- `look.js` draws sky, haze, water and light from the numbers in `art.mood`, so changing them needs no new shaders. `world.sky('night')` sets one; `world.late(k)`, 0 to 1, lets the light get later along a flight.
+- Every material gets the light and haze by itself, custom ShaderMaterials too. Something that shines at night: `material.glows = true` on a ShaderMaterial, or `material.defines = { GLOWS: 1 }` on a `toon` one. A shader that uses `art.water`'s code must multiply its own fixed colors by `mdLight`.
+- `Conditions.force = 'fog'` for testing. Check: `node conditions.js <level>` in game-tests flies the same flight under all five and compares the scores.

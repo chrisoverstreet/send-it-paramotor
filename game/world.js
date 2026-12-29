@@ -10,7 +10,7 @@ globalThis.makeWorld = (canvas, level, length) => {
   const clampUnit = x => Math.max(0, Math.min(1, x));
   const smooth = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 
-  const art = makeLook(rnd, L), { clock, sky, ridges, join, lump, toon } = art; scene.add(sky, ridges);
+  const art = makeLook(rnd, L), { clock, sky, ridges, join, lump, toon } = art; scene.add(sky, ridges); const weather = Conditions.make({ T, L, art, scene, id: level.id });   // conditions.js: sunset, fog, night, wind
   const mat = (color, o = {}) => toon({ color, flatShading: true, ...o });
   // Low warm sun. Its shadows only cover the ground around the pilot, which is all you see up close.
   const sun = new T.DirectionalLight(0xffffff, Math.PI), SUN_AT = new T.Vector3(-0.66, 0.62, -0.32).normalize(), REACH = 75; scene.add(sun, sun.target);
@@ -68,8 +68,6 @@ globalThis.makeWorld = (canvas, level, length) => {
     short.forEach((list, k) => meadow.push(...art.scatter(group, art.tufts[k], art.grassy, list, 130, false)));
     for (const o of meadow) lawn.push(o);
   };
-  // Evening light: one sheet over the whole picture that multiplies its colors. Only drawn after a cloud.
-  const dusk = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, fog: false, blending: T.CustomBlending, blendSrc: T.DstColorFactor, blendDst: T.ZeroFactor, uniforms: { tint: { value: new T.Color(1, 1, 1) } }, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform vec3 tint;void main(){gl_FragColor=vec4(tint,1.);}' })); dusk.frustumCulled = false; dusk.renderOrder = 90; dusk.visible = false; scene.add(dusk);
   const prizes = [];   // the diamonds, which hide on the menu
   const buildStage = course => {
     const { height, surface } = course, group = new T.Group(), bend = course.bend || (() => 0); scene.add(group);
@@ -153,8 +151,7 @@ globalThis.makeWorld = (canvas, level, length) => {
     const gems = makeGems(course.gems, L.gem[0], 0.75), wingGems = makeGems(course.wingGems, L.gem[1], 1);
     // Obstacles that move do it by the flight's own clock, so they're in the same place on every run
     const move = time => { for (const { o, at, type } of movers) { if (time && (o.leg || 0) !== now) continue; type.move(o, time, at); at.position.set(o.x, o.base, o.z); } };
-    const LIGHT = { short: [[1, 1, 1], [1, 0.95, 0.87]], long: [[1, 1, 1], [1, 0.92, 0.8], [1, 0.84, 0.8]] };   // later in the day after each cloud
-    const leg = n => { if (n === now) return; now = n; for (const h of held) h.o.visible = h.leg === n; gems.redo(); wingGems.redo(); const tint = LIGHT[course.trip.startsWith('daily') ? 'long' : course.trip]?.[n]; dusk.visible = n > 0 && !!tint; if (tint) dusk.material.uniforms.tint.value.setRGB(...tint); };
+    const leg = n => { if (n === now) return; now = n; for (const h of held) h.o.visible = h.leg === n; gems.redo(); wingGems.redo(); weather.late([0, 0.3, 0.6][n] || 0); };   // later in the day after each cloud
     for (const h of held) h.o.visible = h.leg === 0;
     const reset = () => { Comic.clear(); leg(0); gems.reset(); wingGems.reset(); for (const o of course.obstacles) { o.gone = false; Object.assign(o, o.home); } move(0); for (const r of rings) { r.pop = 0; r.got = false; } };
     const animate = (dt, s) => { gems.animate(dt, s); wingGems.animate(dt, s); };
@@ -271,9 +268,10 @@ globalThis.makeWorld = (canvas, level, length) => {
       l.rotation.x = run ? 0.15 + step * (s.hover > 0.15 ? 0.45 : 0.7) : s.ground ? 0 : 0.12 + 0.95 * seat + Math.sin(s.time * 1.7 + i * 2) * 0.06 * (1 - reach) - s.pitch * 0.4 + reach * 0.1 + s.bar * 0.2;
       l.shin.rotation.x = run ? -0.35 - 0.75 * Math.max(0, Math.cos(stride + i * Math.PI)) : s.ground ? 0 : (-0.1 - 0.75 * seat) * (1 - reach) * (1 - s.bar) - 0.12 * reach;
     });
+    const rock = !s.ground && !s.crashed && weather.rock(s.time); if (rock) { rig.rotation.z += rock[0]; pilot.rotation.z += rock[1]; }
     footOut(s, me, course, gy, dt, snap);
     P.reach(0, s.left, !s.crashed); P.reach(1, s.right, !s.crashed);
-    art.pilotAt.value.set(rig.position.x, rig.position.y - 0.3, rig.position.z);   // diamonds in front of the pilot let them show through
+    art.pilotAt.value.set(rig.position.x, rig.position.y - 0.3, rig.position.z); art.mood.mdPilot.value.copy(art.pilotAt.value); P.lights.visible = art.mood.mdLamp.value > 0.02; weather.run(dt, !view && !s.ground && !s.crashed);   // diamonds in front of the pilot let them show through
     if (!view) for (const o of prizes) o.visible = !s.crashed;   // nothing in the way of a good crash
     if (s.crashed) tumble.run(s, Polish.warp(dt, !crashing), me, course, course.obstacles.find(o => o.type === s.why && Math.hypot(o.x - me.x, o.z - me.z) < 14)); else tumble.clear(); crashing = s.crashed;
     const sx = rig.position.x, sz = rig.position.z, low = surface(sx, sz), size = 1.4 + Math.min(rig.position.y - low, 60) * 0.045; shadow.position.set(sx, low + 0.12, sz); shadow.scale.set(size * 2.2, 1, size); shadow.rotation.y = -s.heading; shadow.material.opacity = 0.34 / (1 + up * 0.02);
@@ -307,5 +305,5 @@ globalThis.makeWorld = (canvas, level, length) => {
   const quality = n => { const [r, shadows, grass] = STEPS[n]; ratio = r; sun.castShadow = !!shadows; grassOn = !!grass; resize(); };
   quality(0);
   addEventListener('resize', resize);
-  return { renderer, scene, camera, kit, flyers: makeFlyers(kit, scene, camera), draw, setWing, pilot: P, get view() { return view; }, set view(v) { setView(v); }, splash, sparkle, effects, quality, LEVELS: STEPS, wingPicture, stage, close: () => { removeEventListener('resize', resize); renderer.dispose(); renderer.forceContextLoss(); } };
+  return { renderer, scene, camera, kit, sky: weather.set, late: weather.late, weather, flyers: makeFlyers(kit, scene, camera), draw, setWing, pilot: P, get view() { return view; }, set view(v) { setView(v); }, splash, sparkle, effects, quality, LEVELS: STEPS, wingPicture, stage, close: () => { removeEventListener('resize', resize); renderer.dispose(); renderer.forceContextLoss(); } };
 };

@@ -1,0 +1,5 @@
+/* The buttons for the conditions on the Settings page (conditions.js) */
+#skies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#skies button{min-height:44px;padding:4px 6px;font-size:16px;box-shadow:none}
+#skies [aria-pressed=true]{background:var(--sun)}
+#skyNote{margin:0;font-size:14.5px;line-height:1.3}

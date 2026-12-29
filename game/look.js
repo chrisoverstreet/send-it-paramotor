@@ -3,8 +3,10 @@
 globalThis.makeLook = (rnd, L) => {
   const T = THREE, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   // clock drives everything that moves by itself. dot is the size of a print dot in real pixels.
-  const clock = { value: 0 }, dot = { value: 5 }, SUN = new T.Vector3(-0.5, 0.2, -1).normalize();
-  const vec = a => `vec3(${a.map(x => x.toFixed(4)).join(',')})`, rgb = h => vec([h >> 16 & 255, h >> 8 & 255, h & 255].map(x => x / 255)), AT = vec(SUN.toArray());
+  const clock = { value: 0 }, dot = { value: 5 }, V = (...a) => ({ value: new T.Vector3(...a) }), N = x => ({ value: x });
+  // The sky, haze and light as numbers that can change while flying, without new shaders. conditions.js sets them; every material gets them.
+  const mood = { mdHaze0: V(), mdHaze1: V(), mdSky0: V(), mdSky1: V(), mdSky2: V(), mdCloud0: V(), mdCloud1: V(), mdSun: V(), mdLight: V(1, 1, 1), mdAt: V(-0.5, 0.2, -1), mdMist: N(L.mist), mdSoft: N(0), mdFar: N(0), mdLamp: N(0), mdRays: N(1), mdDisc: N(1), mdStars: N(0), mdAurora: N(0), mdBlow: N(1), mdRun: N(0), mdPilot: V(0, -1e4, 0) }; mood.mdAt.value.normalize();
+  const vec = a => `vec3(${a.map(x => x.toFixed(4)).join(',')})`, rgb = h => vec([h >> 16 & 255, h >> 8 & 255, h & 255].map(x => x / 255)), AT = 'mdAt';
 
   // One soft noise picture, reused at different sizes. It tiles.
   const noise = (() => {
@@ -25,39 +27,57 @@ globalThis.makeLook = (rnd, L) => {
   })();
 
   // Distance melts into the same color the sky has at the horizon, warmer toward the sun
-  const HAZE = `vec3 hazeTone(float s){return mix(${rgb(L.haze[0])},${rgb(L.haze[1])},pow(max(s,0.),5.)*.85);}float hazeAt(float d){return (1.-exp(-pow(d/${L.mist.toFixed(1)},1.45)))*.95;}`;
+  const HAZE = `uniform vec3 mdHaze0,mdHaze1,mdLight,mdAt;uniform float mdMist;vec3 hazeTone(float s){return mix(mdHaze0,mdHaze1,pow(max(s,0.),5.)*.85);}float hazeAt(float d){return (1.-exp(-pow(d/mdMist,1.45)))*.95;}`;
   // 0 at the middle of a print dot, 1 between dots
   const DOTS = 'uniform float dotSize;float inkDot(){vec2 g=mat2(.7071,-.7071,.7071,.7071)*gl_FragCoord.xy/dotSize;return min(1.,length(fract(g)-.5)*1.5);}';
   Object.assign(T.ShaderChunk, {
-    fog_pars_vertex: '#ifdef USE_FOG\nvarying vec3 vHaze;\n#endif', fog_vertex: '#ifdef USE_FOG\nvHaze=mvPosition.xyz;\n#endif',
-    fog_pars_fragment: `#ifdef USE_FOG\nvarying vec3 vHaze;uniform vec3 fogColor;\n${HAZE}\n#endif`,
-    fog_fragment: `#ifdef USE_FOG\ngl_FragColor.rgb=mix(gl_FragColor.rgb,hazeTone(dot(normalize(vHaze),normalize((viewMatrix*vec4(${AT},0.)).xyz))),hazeAt(length(vHaze)));\n#endif`
+    // The headlamp lights whatever is near the pilot, and a bit more of what's ahead
+    fog_pars_vertex: '#ifdef USE_FOG\nvarying vec3 vHaze;varying float vLamp;uniform vec3 mdPilot;uniform float mdLamp;\n#endif', fog_vertex: '#ifdef USE_FOG\nvHaze=mvPosition.xyz;{vec3 self=(viewMatrix*vec4(mdPilot,1.)).xyz;vec3 gap=vHaze-self;gap.z*=gap.z<0.?.42:1.;vLamp=mdLamp*(1.-smoothstep(5.,30.,length(gap)));}\n#endif',
+    fog_pars_fragment: `#ifdef USE_FOG\nvarying vec3 vHaze;varying float vLamp;uniform vec3 fogColor;\n${HAZE}\n#endif`,
+    fog_fragment: `#ifdef USE_FOG\n\n#ifdef GLOWS\ngl_FragColor.rgb=mix(gl_FragColor.rgb,hazeTone(mdAt.y),hazeAt(length(vHaze))*.45);\n#else\ngl_FragColor.rgb*=mix(mdLight,vec3(1.,.96,.86),vLamp*.72);gl_FragColor.rgb=mix(gl_FragColor.rgb,hazeTone(dot(normalize(vHaze),normalize((viewMatrix*vec4(${AT},0.)).xyz))),hazeAt(length(vHaze)));\n#endif\n#endif`
   });
+  // Every material gets the numbers. Shaders that levels and obstacles write themselves are also dimmed and hazed at the end, unless they
+  // are points of light, drawn over everything, or marked with `glows`.
+  const TAIL = 'uniform vec3 mdHaze0,mdLight;uniform float mdMist;varying float mdFarOff;float mdH(float m){return exp(-pow(mdFarOff/m,1.45));}\n';
+  T.Material.prototype.onBeforeCompile = function (f) {
+    Object.assign(f.uniforms, mood); const g = f.fragmentShader;
+    if (!this.isShaderMaterial || this.glows || !this.depthTest || /hazeTone|fog_fragment|gl_PointCoord/.test(g)) return;
+    f.vertexShader = 'varying float mdFarOff;\n' + f.vertexShader.replace(/\}\s*$/, 'mdFarOff=max(0.,gl_Position.w);}');
+    f.fragmentShader = TAIL + g.replace(/\}\s*$/, `gl_FragColor.rgb=mix(gl_FragColor.rgb*mdLight,mdHaze0,clamp(1.-(.05+.95*mdH(mdMist))/(.05+.95*mdH(${L.mist.toFixed(1)})),0.,1.));}`);
+  };
+  T.Material.prototype.customProgramCacheKey = function () { return 'mood' + !!this.glows + this.onBeforeCompile.toString().length; };
 
   // Sky in three flat bands that trade places through dots, with scalloped clouds
-  const SKY = `vec3 skyColor(vec3 n,float dots){float h=max(n.y,0.)+(dots-.5)*.07;vec3 c=mix(hazeTone(dot(n,${AT})),${rgb(L.sky[0])},smoothstep(.0,.13,n.y));
-    c=mix(c,${rgb(L.sky[1])},smoothstep(.17,.23,h)*.5+smoothstep(.27,.33,h)*.5);return mix(c,${rgb(L.sky[2])},smoothstep(.45,.51,h)*.5+smoothstep(.62,.68,h)*.5);}`;
+  const SKY = `uniform vec3 mdSky0,mdSky1,mdSky2,mdSun;vec3 skyColor(vec3 n,float dots){float h=max(n.y,0.)+(dots-.5)*.07;vec3 c=mix(hazeTone(dot(n,${AT})),mdSky0,smoothstep(.0,.13,n.y));
+    c=mix(c,mdSky1,smoothstep(.17,.23,h)*.5+smoothstep(.27,.33,h)*.5);return mix(c,mdSky2,smoothstep(.45,.51,h)*.5+smoothstep(.62,.68,h)*.5);}`;
   const sky = new T.Mesh(new T.SphereGeometry(3000, 32, 20), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, fog: false, uniforms: { noise: { value: noise }, clock, dotSize: dot },
     vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: `varying vec3 d;uniform sampler2D noise;uniform float clock;${HAZE}${DOTS}${SKY}
+    fragmentShader: `varying vec3 d;uniform sampler2D noise;uniform float clock,mdRun,mdRays,mdDisc,mdStars,mdAurora,mdFar;uniform vec3 mdCloud0,mdCloud1;${HAZE}${DOTS}${SKY}
       float puff(float x){float k=2.*fract(x)-1.;return sqrt(1.-k*k*.96);}
       void cloud(inout vec3 c,vec3 n,float a,float low,float tall,float turns,float row,float need){
-        float u=a/6.28318*turns+clock*.0006,here=smoothstep(need,need+.22,textureLod(noise,vec2(u,row),0.).r);
+        float u=a/6.28318*turns+mdRun*.0006,here=smoothstep(need,need+.22,textureLod(noise,vec2(u,row),0.).r);
         float bumps=max(puff(a*4.+row*7.),max(puff(a*7.+row*3.)*.86,puff(a*11.+.3)*.7)),top=low+here*tall*(.3+bumps*.7)-.004,y=n.y;
         if(here<=.01||y>top+.004||y<low)return;float edge=fwidth(y)*1.3;
-        vec3 w=mix(${rgb(L.cloud[1])},${rgb(L.cloud[0])},smoothstep(-.01,.01,y-low-(top-low)*(.62-.2*bumps)+(inkDot()-.5)*.02));
+        vec3 w=mix(mdCloud1,mdCloud0,smoothstep(-.01,.01,y-low-(top-low)*(.62-.2*bumps)+(inkDot()-.5)*.02));
         w=mix(w,hazeTone(dot(n,${AT})),(1.-smoothstep(low,low+tall*.7,y))*.75);
-        c=mix(c,mix(w,${rgb(L.ink)},smoothstep(top-edge*2.2,top-edge,y)*.55),(1.-smoothstep(top-edge*.3,top+edge*.3,y))*smoothstep(low,low+tall*.1,y));}
+        c=mix(c,mix(w,${rgb(L.ink)},smoothstep(top-edge*2.2,top-edge,y)*.55*(1.-mdFar)),(1.-smoothstep(top-edge*.3,top+edge*.3,y))*smoothstep(low,low+tall*.1,y));}
+      // Stars in a few sizes that twinkle, and northern lights where a level has them
+      vec3 night(vec3 c,vec3 n,float a){vec2 g=vec2(a*24.,asin(n.y)*26.);vec2 id=floor(g);float h=fract(sin(dot(id,vec2(127.1,311.7)))*43758.5),h2=fract(h*91.7),h3=fract(h*473.3);
+        vec2 q=abs(fract(g)-vec2(.3+.4*h2,.3+.4*h3))*vec2(cos(asin(n.y)),1.);float size=(.035+.06*h3*h3)*(.8+.2*sin(clock*(1.+h2*2.)+h*40.)),on=step(.62,h)*smoothstep(.06,.25,n.y)*mdStars;c=mix(c,vec3(1.,.97,.86),(1.-smoothstep(size*.8,size,q.x+q.y))*on);
+        if(mdAurora>.01){float w=textureLod(noise,vec2(a*.35+clock*.004,.2),0.).r,low=.12+w*.42,k=(n.y-low)/.34,r=.55+.45*sin(a*46.+w*30.+clock*.5);if(k>0.&&k<1.)c+=mix(vec3(.16,.72,.5),vec3(.4,.24,.66),k)*smoothstep(0.,.06,k)*(1.-k)*(1.-k)*r*.75*mdAurora*mdStars;}return c;}
       void main(){vec3 n=normalize(d);vec3 c=skyColor(n,inkDot());float s=dot(n,${AT}),a=atan(n.x,-n.z);
-      if(s>.7){vec3 e=normalize(cross(${AT},vec3(0.,1.,0.)));float ray=atan(dot(n,cross(e,${AT})),dot(n,e));c=mix(c,${rgb(L.sun)},smoothstep(-.12,.12,sin(ray*11.+clock*.05)+(inkDot()-.5)*.25)*(1.-smoothstep(.03,.24,1.-s))*.22);}
-      c=mix(c,${rgb(L.sun)},smoothstep(.985,.9853,s)*.35);c=mix(c,${rgb(L.sun)},smoothstep(.9945,.9948,s));
+      if(s>.7){vec3 e=normalize(cross(${AT},vec3(0.,1.,0.)));float ray=atan(dot(n,cross(e,${AT})),dot(n,e));c=mix(c,mdSun,smoothstep(-.12,.12,sin(ray*11.+clock*.05)+(inkDot()-.5)*.25)*(1.-smoothstep(.03,.24,1.-s))*.22*mdRays);}
+      if(mdStars>.01&&n.y>.05)c=night(c,n,a);
+      c=mix(c,mdSun,smoothstep(.985,.9853,s)*.35*mdDisc*(1.-mdStars*.6));c=mix(c,mdSun,smoothstep(.9945,.9948,s)*mdDisc);
+      if(mdStars>.5&&mdDisc>.5&&s>.994){vec2 k=vec2(dot(n,normalize(cross(mdAt,vec3(0.,1.,0.)))),n.y-mdAt.y);c=mix(c,mdSun*vec3(.86,.87,.92),(1.-smoothstep(.030,.032,length(k-vec2(.03,.03))))+(1.-smoothstep(.016,.018,length(k+vec2(.04,.02)))));}
       cloud(c,n,a,.3,.13,3.,.13,.56);cloud(c,n,a,.03,.2,4.,.62,.42);
       gl_FragColor=vec4(c,1.);}` }));
   sky.renderOrder = -2;
 
   // Flat ridges on the horizon, each with an ink line along the top. They travel with the camera.
-  const ridges = new T.Group();
+  const ridges = new T.Group(), ridgePaint = new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide, depthWrite: false });
+  ridgePaint.onBeforeCompile = f => { Object.assign(f.uniforms, mood); f.fragmentShader = 'uniform vec3 mdLight,mdHaze0;uniform float mdFar;\n' + f.fragmentShader.replace('#include <fog_fragment>', 'gl_FragColor.rgb=mix(gl_FragColor.rgb*mdLight,mdHaze0,mdFar);'); };
   [[2700, 300, L.ridges[0], 3], [2400, 215, L.ridges[1], 8], [2100, 135, L.ridges[2], 5]].forEach(([r, tall, color, shift], k) => {
     const p = [], col = [], index = [], n = 220, own = new T.Color(color), low = new T.Color(L.haze[0]).lerp(own, 0.35), ink = new T.Color(L.ink).lerp(own, 0.62 - k * 0.12);
     for (let i = 0; i <= n; i++) {
@@ -66,11 +86,11 @@ globalThis.makeLook = (rnd, L) => {
       if (i) { const j = i * 4; index.push(j - 4, j - 3, j, j - 3, j + 1, j, j - 2, j - 1, j + 2, j - 1, j + 3, j + 2); }
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(index);
-    const o = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, fog: false, side: T.DoubleSide, depthWrite: false })); o.frustumCulled = false; o.renderOrder = -1; ridges.add(o);
+    const o = new T.Mesh(g, ridgePaint); o.frustumCulled = false; o.renderOrder = -1; ridges.add(o);
   });
 
   const SPIN = 'float turn=clock*2.2+instanceMatrix[3].z*.12;transformed.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*transformed.xz;';
-  const wind = amount => `float gust=sin(clock*1.7+instanceMatrix[3].x*.13+instanceMatrix[3].z*.09)+.5*sin(clock*3.9+instanceMatrix[3].x);transformed.xz+=vec2(1.,.6)*gust*${amount.toFixed(3)}*max(transformed.y,0.);`;
+  const wind = amount => `float gust=sin(clock*1.7+instanceMatrix[3].x*.13+instanceMatrix[3].z*.09)+.5*sin(clock*3.9+instanceMatrix[3].x);transformed.xz+=vec2(1.,.6)*(gust*(.4+.6*mdBlow)+(mdBlow-1.)*.9)*${amount.toFixed(3)}*max(transformed.y,0.);`;
   // Diamonds between the camera and the pilot let the pilot show through: a fine mesh of holes, which costs no blending or
   // sorting. Everywhere else they stay solid. world.js keeps pilotAt up to date.
   const pilotAt = { value: new T.Vector3(0, -1e4, 0) }, OVER = 'vec3 self=(viewMatrix*vec4(pilotAt,1.)).xyz,gem=(modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;float nearer=self.z/min(gem.z,-.1);vec2 off=abs(gem.xy*nearer-self.xy)/(vec2(.9,1.5)+.8*nearer);over=step(self.z-.5,gem.z)*(1.-smoothstep(.8,1.05,max(off.x,off.y)));';
@@ -83,12 +103,12 @@ globalThis.makeLook = (rnd, L) => {
   const toon = ({ shade = 1, wind: w, spin, extra, dots = 1, clear, drift, ...o } = {}) => {
     const material = new T.MeshLambertMaterial(o), dark = vec(L.shade.map(x => 1 - (1 - x) * shade));
     material.onBeforeCompile = f => {
-      Object.assign(f.uniforms, { clock, dotSize: dot, noise: { value: noise }, pilotAt });
-      f.vertexShader = (clear ? 'uniform vec3 pilotAt;varying float over;' : '') + 'uniform float clock;varying vec3 spot;\n' + f.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\nspot=position;${w || spin ? `\n#ifdef USE_INSTANCING\n${move({ wind: w, spin })}${clear ? OVER : ''}\n#endif` : ''}`);
-      f.fragmentShader = `${clear ? 'varying float over;' : ''}varying vec3 spot;uniform sampler2D noise;uniform float clock;${DOTS}\n` + f.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (clear ? HOLES : '') + (extra || '') + (drift ? DRIFT : ''))
+      Object.assign(f.uniforms, mood, { clock, dotSize: dot, noise: { value: noise }, pilotAt });
+      f.vertexShader = (clear ? 'uniform vec3 pilotAt;varying float over;' : '') + 'uniform float clock,mdBlow;varying vec3 spot;\n' + f.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\nspot=position;${w || spin ? `\n#ifdef USE_INSTANCING\n${move({ wind: w, spin })}${clear ? OVER : ''}\n#endif` : ''}`);
+      f.fragmentShader = `${clear ? 'varying float over;' : ''}varying vec3 spot;uniform sampler2D noise;uniform float clock,mdSoft;${DOTS}\n` + f.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (clear ? HOLES : '') + (extra || '') + (drift ? DRIFT : ''))
         .replace('#include <opaque_fragment>', `float lit=dot(reflectedLight.directDiffuse,vec3(1.))/max(dot(diffuseColor.rgb,vec3(1.)),.01);
           lit+=(inkDot()-.5)*${(0.3 * dots).toFixed(2)}*(1.-smoothstep(50.,230.,length(vViewPosition)));
-          outgoingLight=diffuseColor.rgb*mix(${dark},vec3(1.),smoothstep(.27,.33,lit))+totalEmissiveRadiance;\n#include <opaque_fragment>`);
+          outgoingLight=diffuseColor.rgb*mix(${dark},vec3(1.),max(mdSoft,smoothstep(.27,.33,lit)))+totalEmissiveRadiance;\n#include <opaque_fragment>`);
     };
     material.customProgramCacheKey = () => [shade, w, spin, extra, dots, clear, drift].join(); return material;
   };
@@ -96,7 +116,7 @@ globalThis.makeLook = (rnd, L) => {
   // Ink lines: an inside-out copy pushed outward by a pen's width, so lines stay about as thick on screen near or far
   const outline = (pen, { wind: w, spin, most = 0.35, normals, clear } = {}) => new T.ShaderMaterial({
     side: T.BackSide, uniforms: { clock, pilotAt },
-    vertexShader: `${normals ? '' : 'attribute vec3 out3;'}${clear ? 'uniform vec3 pilotAt;varying float over;' : ''}uniform float clock;varying vec3 vHaze;void main(){vec3 transformed=position,push=${normals ? 'normal' : 'out3'};
+    vertexShader: `${normals ? '' : 'attribute vec3 out3;'}${clear ? 'uniform vec3 pilotAt;varying float over;' : ''}uniform float clock,mdBlow;varying vec3 vHaze;void main(){vec3 transformed=position,push=${normals ? 'normal' : 'out3'};
       #ifdef USE_INSTANCING
       ${move({ wind: w, spin })}${spin ? 'push.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*push.xz;' : ''}${clear ? OVER : ''}
       vec4 p=modelViewMatrix*instanceMatrix*vec4(transformed,1.);push=mat3(instanceMatrix)*push;float there=step(.001,length(instanceMatrix[0].xyz));
@@ -118,13 +138,13 @@ globalThis.makeLook = (rnd, L) => {
       float slow=texture2D(noise,w.xz*vec2(.012,.02)+vec2(clock*.002,clock*.01)).r,wob=texture2D(noise,w.xz*vec2(.03,.05)+vec2(0.,clock*.02)).g;
       float deepness=d+(wob-.5)*.9+(inkDot()-.5)*.35*(1.-smoothstep(40.,160.,far));
       vec3 c=mix(${rgb(L.water[0])},${rgb(L.water[1])},smoothstep(.75,.85,deepness)*.55+smoothstep(1.55,1.65,deepness)*.45);
-      c*=mix(.93,1.,smoothstep(.49,.51,slow));
+      c*=mix(.93,1.,smoothstep(.49,.51,slow))*mdLight;
       vec3 r=reflect(-v,vec3(0.,1.,0.));c=mix(c,skyColor(r,.5),.62*pow(1.-max(v.y,0.),4.));
       float t=texture2D(noise,w.xz*vec2(.02,.075)+vec2((wob-.5)*.05,clock*.012)).r,wide=max(fwidth(t)*.9,.004),show=smoothstep(.56,.6,texture2D(noise,w.xz*vec2(.017,.03)-vec2(0.,clock*.006)).g);
-      c=mix(c,${rgb(L.water[2])},(1.-smoothstep(wide,wide*2.,abs(t-.5)))*show*.85*(1.-smoothstep(90.,420.,far)));
-      float glint=dot(normalize(r.xz),vec2(-.4472,-.8944));if(glint>.95)c=mix(c,${rgb(L.sun)},smoothstep(0.,.02,t*.55+wob*.45-mix(.72,.5,smoothstep(.95,1.,glint))-.24*(1.-smoothstep(20.,85.,far)))*.85);
+      c=mix(c,${rgb(L.water[2])}*mdLight,(1.-smoothstep(wide,wide*2.,abs(t-.5)))*show*.85*(1.-smoothstep(90.,420.,far)));
+      float glint=dot(normalize(r.xz),vec2(-.4472,-.8944));if(glint>.95)c=mix(c,mdSun,smoothstep(0.,.02,t*.55+wob*.45-mix(.72,.5,smoothstep(.95,1.,glint))-.24*(1.-smoothstep(20.,85.,far)))*.85);
       float edge=d+(wob-.5)*.35+sin(clock*1.4+w.z*.2)*.06,line=max(fwidth(d)*.8,.02);
-      c=mix(c,${rgb(L.water[2])},1.-smoothstep(.2,.2+line,edge));c=mix(c,${rgb(L.water[2])},(smoothstep(.4,.4+line,edge)-smoothstep(.46,.46+line,edge))*.7);
+      c=mix(c,${rgb(L.water[2])}*mdLight,1.-smoothstep(.2,.2+line,edge));c=mix(c,${rgb(L.water[2])}*mdLight,(smoothstep(.4,.4+line,edge)-smoothstep(.46,.46+line,edge))*.7);
       gl_FragColor=vec4(mix(c,hazeTone(dot(-v,${AT})),hazeAt(far)),1.);}` });
 
   // Joins simple shapes into one model with painted-on colors. parts: [shape, color or color(x, y, z), x, y, z, rx, ry, rz]
@@ -173,7 +193,7 @@ globalThis.makeLook = (rnd, L) => {
   const TUFT_COLORS = [L.grass, L.reeds, L.flowers];
   // Unlit, so grass is cheap and never goes dark
   const grassy = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide });
-  grassy.onBeforeCompile = f => { f.uniforms.clock = clock; f.vertexShader = 'uniform float clock;\n' + f.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n#ifdef USE_INSTANCING\n${wind(0.09)}\n#endif`); };
+  grassy.onBeforeCompile = f => { Object.assign(f.uniforms, mood); f.uniforms.clock = clock; f.vertexShader = 'uniform float clock,mdBlow;\n' + f.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n#ifdef USE_INSTANCING\n${wind(0.09)}\n#endif`); };
 
   // Puts many copies in the world, split into blocks so the ones out of view cost nothing.
   // list: [{ x, y, z, size, turn, color }]
@@ -190,6 +210,6 @@ globalThis.makeLook = (rnd, L) => {
   const twin = (o, shape, material) => { const t = new T.InstancedMesh(shape, material, o.count); t.instanceMatrix = o.instanceMatrix; t.instanceColor = o.instanceColor; t.boundingSphere = o.boundingSphere; o.parent.add(t); return t; };
 
   // Diamonds turn on the spot. Their shady side stays bright so they read from far away.
-  const jewel = color => toon({ color, spin: true, flatShading: true, shade: 0.42, dots: 0, clear: true });
-  return { toon, outline, pilotAt, clock, dot, sky, ridges, ground, water, join, lump, trees, leafy, leafInk, tufts, TUFT_COLORS, grassy, scatter, twin, jewel };
+  const jewel = color => { const m = toon({ color, spin: true, flatShading: true, shade: 0.42, dots: 0, clear: true }); m.defines = { GLOWS: 1 }; return m; };
+  return { mood, toon, outline, pilotAt, clock, dot, sky, ridges, ground, water, join, lump, trees, leafy, leafInk, tufts, TUFT_COLORS, grassy, scatter, twin, jewel };
 };

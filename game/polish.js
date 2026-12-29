@@ -21,7 +21,7 @@ globalThis.Polish = (() => {
   // The title card, and an inked page that slides away from one screen to the next
   const card = o => {
     const c = $('card'); if (!c) return; const level = LEVELS[o.level], daily = !!o.daily, length = { short: ' · Short', long: ' · Cross-country' }[o.length] || '';
-    c.innerHTML = '<span></span><b></b>'; c.firstChild.textContent = daily ? 'Daily flight' : level.free ? 'No pressure' : `Level ${level.order}${length}`; c.lastChild.textContent = level.name; c.hidden = false; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); $('hud').classList.add('titled');
+    c.innerHTML = '<span></span><b></b>'; c.firstChild.textContent = daily ? 'Daily flight' : level.free ? 'No pressure' : `Level ${level.order}${length}${globalThis.Conditions?.label ? ' · ' + Conditions.label : ''}`; c.lastChild.textContent = level.name; c.hidden = false; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); $('hud').classList.add('titled');
   };
   const hideCard = () => { const c = $('card'); if (c && !c.hidden) { c.hidden = true; $('hud').classList.remove('titled'); } };
   let wiping = false; const unwipe = () => { wiping = false; const w = $('wipe'); if (w) w.className = ''; };

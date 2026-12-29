@@ -15,7 +15,7 @@ globalThis.ICE = (() => {
   const model = ({ T, toon, art, join }, parts, to, pen = 0.0042) => { const g = join(parts), a = new T.Mesh(g, toon({ vertexColors: true, flatShading: true })), b = new T.Mesh(g, art.outline(pen, { most: pen * 70 })); a.castShadow = true; const both = new T.Group(); both.add(a, b); to?.add(both); return both; };
   const HAZE = 'uniform vec3 far0;varying float away;';
   // Falling water and flowing lava: flat streaks that slide along v. Give the shape uv, v from top to bottom.
-  const flow = (kit, lava, thin) => new kit.T.ShaderMaterial({
+  const flow = (kit, lava, thin) => Object.assign(new kit.T.ShaderMaterial({
     side: kit.T.DoubleSide, uniforms: { clock: kit.art.clock, noise: kit.art.water.uniforms.noise, far0: { value: new kit.T.Color(kit.L.haze[0]) } },
     vertexShader: 'varying vec2 at;varying float away;void main(){at=uv;vec4 p=modelViewMatrix*vec4(position,1.);away=-p.z;gl_Position=projectionMatrix*p;}',
     fragmentShader: `varying vec2 at;${HAZE}uniform sampler2D noise;uniform float clock;void main(){${lava ? `
@@ -24,7 +24,7 @@ globalThis.ICE = (() => {
       float a=texture2D(noise,vec2(at.x*.09,at.y*.012-clock*.34)).g,b=texture2D(noise,vec2(at.x*.23+.4,at.y*.02-clock*.55)).r;
       ${thin ? 'if(a*.5+b*.5<.49)discard;' : ''}vec3 c=a*.55+b*.45>.5?vec3(.98,.995,.99):a*.55+b*.45>.43?vec3(.78,.92,.95):vec3(.57,.8,.88);`}
       gl_FragColor=vec4(mix(c,far0,${lava ? '.6' : '.9'}*(1.-exp(-pow(away/1100.,1.45)))),1.);}`
-  });
+  }), { glows: !!lava });   // lava lights itself, also at night
   // Puffs of steam and gobs of lava, thrown up over and over in one draw. list: { x, y, z, n, up, wide, size, secs }
   const jets = (kit, list, lava) => {
     const { T } = kit, all = list.flatMap((j, k) => Array.from({ length: j.n }, (_, i) => ({ j, i: k * 97 + i, part: i / j.n }))), g = new T.InstancedBufferGeometry(), ball = new T.IcosahedronGeometry(1, lava ? 0 : 1); g.setAttribute('position', ball.attributes.position); g.setAttribute('normal', ball.attributes.normal);
@@ -34,7 +34,7 @@ globalThis.ICE = (() => {
         vec3 way=vec3(cos(a),0.,sin(a))*how.y*fract(how.x*37.);${lava ? 'vec3 p=from.xyz+way*t+vec3(0.,from.w*4.*t*(1.-t)*(.7+.3*fract(how.x*53.)),0.);float s=how.z*(1.-t*.55);' : 'vec3 p=from.xyz+way*(.15+t)+vec3(t*t*secs*1.1,from.w*t,0.);float s=how.z*(.35+t)*(1.-smoothstep(.72,1.,t));'}
         vec4 q=viewMatrix*vec4(p+position*s,1.);away=-q.z;gl_Position=projectionMatrix*q;}`,
       fragmentShader: `varying float old;varying vec3 n;${HAZE}void main(){vec3 c=${lava ? 'old<.3?vec3(1.,.9,.45):old<.62?vec3(1.,.55,.12):vec3(.82,.2,.07)' : 'dot(n,vec3(-.66,.62,-.32))>.05?vec3(.97,.965,.94):vec3(.74,.81,.86)'};gl_FragColor=vec4(mix(c,far0,.75*(1.-exp(-pow(away/1100.,1.45)))),1.);}` }));
-    m.frustumCulled = false; return m;
+    m.frustumCulled = false; m.material.glows = !!lava; return m;
   };
   return { clamp, ease, luck, GREYS, MOSS, MOSS2, SNOW, SKIN, bits, model, flow, jets };
 })();
