@@ -773,7 +773,7 @@ begin
       on conflict (id) do update set until = now(), ended = excluded.ended, why = excluded.why, place = excluded.place, seconds = excluded.seconds, score = excluded.score, landing = excluded.landing, fps = excluded.fps, slow = excluded.slow, step = excluded.step where excluded.step > flights.step;
   else
     -- The game already takes out links, codes and addresses; this is a second look
-    t := left(regexp_replace(coalesce(p ->> 'what', ''), '[^\s@]+@[^\s@]+', '…', 'g'), 200); s := left(regexp_replace(coalesce(p ->> 'stack', ''), '[^\s@]+@[^\s@]+\.[a-z]+', '…', 'g'), 700);
+    t := left(regexp_replace(coalesce(p ->> 'what', ''), '[^\s@/]+@[^\s@/]+', '…', 'g'), 200); s := left(regexp_replace(coalesce(p ->> 'stack', ''), '[^\s@/]+@[^\s@/]+\.[a-z]+', '…', 'g'), 700);
     if t = '' then return; end if; k := md5(coalesce(v, '') || t || split_part(s, E'\n', 1));
     if (select count(*) from send_it.errors) >= 1000 and not exists (select 1 from send_it.errors where key = k) then return; end if;
     insert into send_it.errors as x (key, version, what, stack, place, devices) values (k, v, t, s, send_it.word(p, 'where', 40), array[d || coalesce(', ' || send_it.word(p, 'browser'), '')])

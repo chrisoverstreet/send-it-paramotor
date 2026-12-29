@@ -21,6 +21,7 @@ const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`, note =
   for (let i = 0; i < 3; i++) await note({ kind: 'error', what: 'TypeError: x of someone@mail.com', stack: 'a.js:1', where: 'fly river', device: i ? 'iPhone' : 'Mac' }); r = rows('select * from send_it.errors'); ok('the same error is one row, without the address', r.length === 1 && r[0].times === 3 && r[0].devices.length === 2 && !/mail\.com/.test(r[0].what), r);
   for (const [n, t] of [['a guest', null], ['another player', other.access_token]]) { r = await rpc('stats', {}, t); ok(n + ' can\'t read the numbers', r.s >= 400 && !r.d?.flights, r); }
   r = await rpc('stats', { p_days: 1e6 }, boss.access_token); ok('Chris can', r.s === 200 && r.d.flights === 2 && r.d.days.length === 90, r);
+  await note({ kind: 'error', what: 'Error: on an iPhone', stack: 'begin@/game.js:45:12' }); r = rows("select stack from send_it.errors where what like '%iPhone'"); ok('an iPhone\'s stack isn\'t taken for an address', r[0]?.stack === 'begin@/game.js:45:12', r);
   sql('update send_it.note_days set flights = 6000'); await fly(5); ok('a flood stops at the daily limit', sql(`select count(*) from send_it.flights where id = '${id(5)}'`) === '0');
   sql(`update send_it.flights set at = now() - interval '100 days' where id = '${id(1)}'; delete from send_it.note_days`); await fly(6); ok('old notes are deleted', sql(`select count(*) from send_it.flights where id = '${id(1)}'`) === '0');
   sql('truncate send_it.flights, send_it.visits, send_it.errors, send_it.note_days');

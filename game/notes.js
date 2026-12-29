@@ -3,7 +3,7 @@
 // number of its own, so its start and its end land in one row. If you send anything new, say so in account/privacy.html.
 // Never sent from test copies, from Claude's private link, or when the browser asks not to be tracked.
 globalThis.Notes = (() => {
-  const VERSION = '2026-12-29 05:18';   // sync.sh writes the release here
+  const VERSION = '2026-12-29 16:54';   // sync.sh writes the release here
   const local = /^(localhost|127\.|192\.168\.|10\.|\[?::1)/.test(location.hostname);
   const on = () => { const url = globalThis.ONLINE?.url; return !!url && (!local || /localhost/.test(url)) && (!navigator.webdriver || local) && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1'; };
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -18,7 +18,7 @@ globalThis.Notes = (() => {
   const send = note => { try { if (on()) fetch(ONLINE.url + '/rest/v1/rpc/note', { method: 'POST', keepalive: true, headers: { apikey: ONLINE.key, 'content-type': 'application/json' }, body: JSON.stringify({ p: { ...about(), ...note } }) }).catch(() => {}); } catch {} };
 
   // ---- What breaks. Share codes, sign-in codes and email addresses never leave in a message.
-  const clean = t => String(t ?? '').replace(/(https?:\/\/[^\s)?#]*)[?#][^\s):]*/g, '$1').replace(/https?:\/\/[^/\s)]+/g, '').replace(/\/(f|g|live)\/[\w-]+/g, '/$1/…').replace(/[^\s@]+@[^\s@]+\.\w+/g, '…').replace(/\b[\w-]{24,}(\.[\w-]+)*/g, '…');
+  const clean = t => String(t ?? '').replace(/(https?:\/\/[^\s)?#]*)[?#][^\s):]*/g, '$1').replace(/https?:\/\/[^/\s)]+/g, '').replace(/\/(f|g|live)\/[\w-]+/g, '/$1/…').replace(/[^\s@/]+@[^\s@/]+\.\w+/g, '…').replace(/\b[\w-]{24,}(\.[\w-]+)*/g, '…');
   const seen = new Set(); let ready = false;
   const wrong = (what, stack = '') => {
     if (/(chrome|moz|safari-web|safari)-extension:/.test(stack + what) || /^Script error\.?$/.test(what) || /^ResizeObserver loop/.test(what)) return;   // someone's browser add-on, or nothing at all
