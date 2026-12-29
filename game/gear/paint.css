@@ -1,0 +1,16 @@
+/* The paint shop (paint.js), which stands in for the Gear page */
+#start.painting #page-gear{display:none!important}
+.paintBtn{display:inline-flex;align-items:center;gap:8px;flex:none;margin-right:3px;padding:3px 9px;font-size:14px;min-height:38px;box-shadow:2px 2px 0 var(--ink)}.paintRow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px}.paintRow b{line-height:1.1}.paintBtn>i{display:flex!important;height:20px!important;width:auto;border:2px solid var(--ink);border-radius:4px!important;overflow:hidden}.paintBtn u{width:9px!important}
+#paint button:disabled{opacity:.45;cursor:default}
+#paint .top{display:flex;align-items:center;gap:8px}#paint .top b{flex:1;font:400 17px/1.1 "Bowlby One",Impact,sans-serif}#paint .top button{padding:5px 11px;font-size:15px;box-shadow:2px 2px 0 var(--ink)}#paint .top .done{background:var(--hot);color:#fff}
+#paint .parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#paint .parts button{display:flex;align-items:center;justify-content:center;gap:7px;padding:4px 5px;font-size:14.5px;box-shadow:none}#paint .parts button::before{content:"";flex:none;width:20px;height:20px;border-radius:5px;border:2.5px solid var(--ink);background:var(--c)}
+#paint .parts [aria-pressed=true],#paint .sews [aria-pressed=true]{background:#ffdc7d;outline:3px solid var(--hot);outline-offset:-3px}
+#paint .inks{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px 4px}
+#paint .inks button{background:none;border:0;box-shadow:none;padding:0;min-height:40px;display:grid;place-items:center}#paint .inks button::before{content:"";width:min(32px,90%);aspect-ratio:1;border-radius:50%;background:var(--c);border:3px solid var(--ink)}#paint .inks [aria-pressed=true]::before{outline:3px solid var(--hot);outline-offset:1px}
+#paint .sews{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;position:relative;margin:0 -4px;padding:2px 4px 4px}#paint .sews::-webkit-scrollbar{display:none}
+#paint .sews button{flex:0 0 104px;display:grid;gap:3px;padding:6px 6px 5px;font-size:13.5px;box-shadow:2px 2px 0 var(--ink)}#paint .sews svg{display:block;width:100%;overflow:visible}
+#paint .end{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:14.5px}#paint .end button{flex:none;padding:5px 11px;font-size:14px;box-shadow:none}
+@media(orientation:portrait){.paintBtn>i{display:none!important}#paint .parts button{font-size:13px;gap:4px;padding:4px 2px}#paint .parts button::before{width:16px;height:16px}#paint .top b{font-size:15px}#paint .top button{padding:5px 8px;font-size:14px}}
+@media(max-height:400px) and (orientation:landscape){#paint .inks button{min-height:36px}#paint .inks button::before{width:28px}#paint .parts button{min-height:36px}#paint .top button{min-height:38px}}
+@media(max-width:760px) and (orientation:landscape){#paint .top b{display:none}#paint .top{justify-content:space-between}#paint .parts button{font-size:13px;gap:4px;padding:4px 2px}#paint .parts button::before{width:16px;height:16px}#paint .sews button{flex-basis:116px;padding:5px 5px 4px}.paintBtn>i{display:none!important}#start.painting footer{display:none}}

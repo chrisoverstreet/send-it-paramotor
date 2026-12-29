@@ -1,0 +1,19 @@
+# Sends the app to TestFlight. Runs when the testflight branch is pushed, or by hand. The keys are repository secrets that only Chris has seen.
+name: TestFlight
+on:
+  push: { branches: [testflight] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: testflight, cancel-in-progress: true }
+jobs:
+  upload:
+    runs-on: macos-26-intel   # the other kind of Mac ran out on 2026-12-29
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash ios/testflight.sh
+        env:
+          RUN: ${{ github.run_number }}   # testflight.sh adds 100: Apple needs a higher build number each time, and the old repository got to 6
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}

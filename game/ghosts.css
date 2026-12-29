@@ -1,0 +1,21 @@
+/* Ghost races: the line in flight, the button on the Levels page, and the window that picks one (ghosts.js) */
+#race{position:absolute;top:calc(var(--t) + 82px);left:var(--l);display:flex;align-items:center;gap:7px;color:#fff;font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap}#race[hidden]{display:none}
+#race img{width:34px;height:34px;border:2px solid var(--ink);border-radius:9px;opacity:.85}#race span{display:grid;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;font-variant-numeric:tabular-nums}
+#race[data-lead=you] em{color:#c9f29a}#race[data-lead=them] em{color:#ffc9a8}
+#race b,#race em{overflow:hidden;text-overflow:ellipsis;max-width:min(150px,36vw)}#race em{font-style:normal}#race em:empty{display:none}#race i{font-style:normal}#race i::before{content:"";display:inline-block;width:8px;height:8px;margin:0 7px 0 3px;background:var(--sun);border:2px solid var(--ink);transform:rotate(45deg)}
+/* The messages at the top keep clear of it */
+@media(orientation:landscape){#hud:has(#race:not([hidden])) #msg{max-width:min(470px,calc(100vw - 2*var(--l) - 390px))}}
+@media(orientation:portrait){#hud:has(#race:not([hidden])) #msg{top:calc(var(--t) + 142px)}#hud:has(#race:not([hidden])) #modeBtn{top:calc(var(--t) + 212px)}}
+#noteRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}#raceBtn{display:flex;align-items:center;gap:7px;max-width:160px;min-height:40px;padding:3px 11px;border-width:2px;border-style:dashed;box-shadow:none;background:#e9f7fb;font-size:15px}#raceBtn[hidden]{display:none}
+#raceBtn.on{border-style:solid;padding-left:4px}#raceBtn img{width:30px;height:30px;border-radius:7px;flex:none}#raceBtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ghosts{height:fit-content;max-height:min(520px,calc(100dvh - var(--t) - var(--b)));width:min(480px,calc(100vw - var(--l) - var(--r)))}
+#ghosts .body{padding:0 16px 14px;overflow:auto;overscroll-behavior:contain;display:grid;gap:10px;align-content:start}#ghosts .where{font-weight:700}#ghosts .none{text-wrap:balance}#ghosts .tip{font-size:15px}#ghosts .tip:empty{display:none}
+#ghosts ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}#ghosts li button,#ghosts li.shut{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:11px;align-items:center;width:100%;min-height:54px;padding:4px 12px 4px 5px;text-align:left;font-weight:500;box-shadow:none;border-width:2px}
+#ghosts li.shut{opacity:.65}#ghosts li img,#ghosts li svg,#ghosts li i{width:44px;height:44px;border-radius:7px;display:block}#ghosts li i{border:2px dashed var(--ink);opacity:.35}
+#ghosts .who b,#ghosts .who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ghosts .who span{font-size:14px}#ghosts .pts{font-variant-numeric:tabular-nums}
+#ghosts .lend{display:flex;align-items:center;gap:10px;font-weight:500;min-height:44px}#ghosts .lend input{width:22px;min-height:22px;height:22px;flex:none;margin:0;accent-color:var(--hot)}
+.raceIt{min-height:36px;padding:4px 12px;border-width:2px;box-shadow:none;background:#e9f7fb;font-size:15px}
+#moments .race{margin:0;font-size:1.1em}
+/* A short screen on its side: keep the length switch in view */
+@media(max-height:345px) and (orientation:landscape){#page-fly #raceBtn{min-height:32px;padding:0 10px;font-size:14px}#page-fly #raceBtn.on{padding-left:3px}#raceBtn img{width:24px;height:24px}#noteRow #levelNote{font-size:13px;line-height:1.2}#start #levels .art{height:34px}}
+@media(max-height:310px) and (orientation:landscape){#start #levels .art{height:20px}#start #levels button{padding-bottom:2px}#start #page-fly{gap:4px;padding-bottom:5px}}

@@ -1,0 +1,7 @@
+// Film strip of a fire: node fire.js <gameFolder> <out> <level> <type>   and the wingtip pilot or hose with mode=
+(async()=>{const [dir,out,level,why,extra]=process.argv.slice(2),{page,errors,close}=await require('./browser.js')(dir,{width:420,height:760});
+const pics=await page.evaluate(([l,why,extra])=>{window.__hold=1;window.__nodraw=1;OBSTACLES.wingtip.always=1;sendIt.play(l);const C=sendIt.course,s=sendIt.state,o=C.obstacles.find(o=>o.type===why)||C.gates.find(g=>g.type===why);if(why==='wingtip')OBSTACLES.wingtip.pick=o;
+const tgt=o.s-(why==='wingtip'?16:18),p=C.points.reduce((a,b)=>Math.abs(b.s-tgt)<Math.abs(a.s-tgt)?b:a),pics=[];const side=why==='wingtip'||why==='hose'?0:(o.side||0);Object.assign(s,{ground:false,up:true,rise:1,x:p.x+side*Math.cos(p.heading),y:p.y,z:p.z,heading:p.heading,speed:10.5,time:5});
+const log=[];const N=+(extra||12);for(let k=0;k<N;k++){for(let i=0;i<36;i++){if(s.crashed||why!=='wingtip'||1)sendIt.advance(1/60)}log.push([s.time.toFixed(1),s.crashed?s.why:'fly',s.fire?'FIRE':'',document.getElementById('msg').textContent,o.act||'',(o.out||0).toFixed?.(2)].join(' '));window.__nodraw=0;sendIt.advance(.0001);pics.push(document.getElementById('view').toDataURL('image/jpeg',.85));window.__nodraw=1}
+return [log,...pics]},[level,why,extra]);console.log(pics[0].join('\n'));pics.slice(1).forEach((d,i)=>require('fs').writeFileSync(`${out}/f-${why}-${String(i).padStart(2,'0')}.jpg`,Buffer.from(d.split(',')[1],'base64')));
+console.log(errors.slice(0,3).join('\n')||'no errors');await close()})()

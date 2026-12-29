@@ -1,0 +1,22 @@
+/* Group flights: the meeting place, and the small parts in flight. The shared panel look is in account/account.css. */
+#live{height:min(560px,calc(100dvh - var(--t) - var(--b)))}#live .shut{width:auto;font-size:16px;text-decoration:underline;text-underline-offset:3px;padding:8px}
+#live .body{display:grid;grid-template-columns:minmax(230px,5fr) 7fr;min-height:0;border-top:3px solid var(--ink)}
+#live .plan{overflow:auto;padding:12px 14px;display:grid;gap:12px;align-content:start;border-right:3px solid var(--ink)}#live .set,#live .acts{display:grid;gap:10px}#live .acts .go{font-size:19px;padding:13px}#live .acts [aria-pressed=true]{background:#4f9a5b;color:#fff}
+#live select,#live input{padding:6px 9px}#live .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#live .where b,#live .where span{display:block}#live .where span{font-size:14px}#live .note{font-weight:700;font-size:14px;overflow-wrap:anywhere}#live .note:empty{display:none}
+#live .side{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}#live .crew{overflow:auto;overscroll-behavior:contain}#live h3{margin:0;padding:10px 14px 2px;font:700 16px/1.2 Figtree,system-ui,sans-serif}
+#live ul{list-style:none;margin:0;padding:0}#live li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 12px;border-bottom:2px solid #22304a22}#live li:has(.rank){grid-template-columns:24px 40px minmax(0,1fr) auto}#live li.me{background:#ffe08f}#live li.away{opacity:.6}
+#live li img{width:40px;height:40px;display:block}#live .rank{text-align:center;font:400 18px/1 "Bowlby One",Impact,sans-serif}#live .who b,#live .who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#live .who span{font-size:14px}
+#live em{font-style:normal;font-size:14px;font-weight:700;text-align:right;max-width:150px}#live q{display:inline-block;quotes:none;background:#fffaec;border:2px solid var(--ink);border-radius:12px;padding:3px 9px}
+#live .none{padding:12px 14px;text-wrap:balance}#live .talk{display:flex;gap:7px;overflow-x:auto;padding:9px 12px 12px;border-top:3px solid var(--ink)}#live .talk button{flex:none;box-shadow:none;border-width:2px;font-size:14px;padding:6px 11px}
+#live .hold{grid-column:1/-1;display:grid;gap:16px;align-content:center;justify-items:center;padding:24px;text-align:center;text-wrap:balance}
+@media(max-width:640px){#live{height:calc(100dvh - var(--t) - var(--b))}#live .body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#live .plan{border-right:0;border-bottom:3px solid var(--ink);max-height:52dvh}}
+@media(max-height:450px) and (min-width:641px){#live .plan{gap:9px;padding:9px 12px}#live .set,#live .acts{gap:7px}#live .set label{grid-template-columns:62px 1fr;align-items:center}#live .acts .go{padding:9px}#live .talk{padding:7px 10px 8px}}
+#liveStrip{position:absolute;top:calc(var(--t) + 78px);left:var(--l);margin:0;padding:0;list-style:none;display:grid;gap:3px;justify-items:start;font-size:14px;line-height:1.1;color:#fff;font-weight:700}
+#liveStrip li{display:grid;grid-template-columns:22px auto auto;column-gap:6px;align-items:center;-webkit-text-stroke:3.5px var(--ink);paint-order:stroke fill}#liveStrip img{width:22px;height:22px}#liveStrip b{font-size:14px}#liveStrip span{font-size:14px;font-variant-numeric:tabular-nums}
+#liveStrip .talks span{color:var(--ink);-webkit-text-stroke:0;background:#fffaec;border:2px solid var(--ink);border-radius:9px;padding:1px 7px}
+#liveSay{position:absolute;top:calc(var(--t) + 128px);left:50%;transform:translateX(-50%);max-width:min(80vw,380px);padding:5px 12px;text-align:center;font-weight:700;background:var(--paper);border:3px solid var(--ink);border-radius:8px;opacity:0;transition:opacity .2s}#liveSay.on{opacity:1}
+#liveCalls{position:absolute;z-index:2;top:calc(var(--t) + 54px);right:var(--r);width:min(320px,calc(100vw - 40px));display:grid;grid-template-columns:1fr 1fr;gap:6px;pointer-events:auto}#liveCalls button{box-shadow:none;padding:5px 8px;font-size:14px}
+.liveLine .plain{padding:2px 4px;min-height:32px}
+@media(orientation:portrait){#radio{position:absolute;top:92px;right:0}#liveCalls{top:calc(var(--t) + 146px)}#liveStrip{top:calc(var(--t) + 150px)}#liveSay{top:calc(var(--t) + 205px)}}
+/* Upright, the Controls button has this spot until takeoff */
+@media(orientation:portrait){.launch #liveStrip{top:calc(var(--t) + 205px)}.launch #liveSay{top:calc(var(--t) + 340px)}}

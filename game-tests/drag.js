@@ -1,0 +1,14 @@
+// The foot drag, as the player sees it. node drag.js [dir] [out] [level] [w,h] [avatar] [frames]
+(async () => {
+  const [,, dir = '../game', out = '/tmp/drag.jpg', level = 'river', size = '844,390', who = 'gus', n = 4, start = 0.9, step = 0.25] = process.argv, [width, height] = size.split(',').map(Number);
+  const { page, errors, close } = await require('./browser.js')(require('path').resolve(dir), { width, height, scale: 2 });
+  await page.evaluate(([level, who]) => {
+    window.__hold = 1; window.__nodraw = 1; const p = Player.get(); (Player.set || Player.save)({ ...p, avatar: who }); sendIt.play(level, 'pudding', undefined, 'classic'); const C = sendIt.course; let at = null; window.wetFor = 0; window.stats = [];
+    window.go = done => { for (let i = 0; i < 9000 && sendIt.mode === 'fly' && !sendIt.state.crashed; i++) {
+      const s = sendIt.state, key = (code, d) => document.body.dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code, bubbles: true })), G = C.follow(s.x, s.z, sendIt.input.guide ? sendIt.input.guide.at : at); at = G.at;
+      const m = document.getElementById('msg').textContent, to = C.gems.find(d => d.s > G.s + 14) || C.points.at(-1); let e = Math.atan2(to.x - s.x, -(to.z - s.z)) - s.heading; e = Math.atan2(Math.sin(e), Math.cos(e)); e = Math.max(-.6, Math.min(.6, e * 1.2)) - s.bank - s.bankRate * .45; const both = m.startsWith('NOW');
+      key('KeyA', both || e < -.1); key('KeyD', both || e > .1); sendIt.advance(1 / 30); const q = Flight.pilot(s), wet = !s.ground && C.wet(q.x, q.z) && q.y - Flight.FEET < .7 && Math.abs(s.bank) < .6; window.wetFor = wet ? window.wetFor + 1 / 30 : 0; if (done()) return true; } return false; };
+  }, [level, who]);
+  const shots = []; for (let i = 0; i < n; i++) { const r = await page.evaluate(t => { const ok = go(() => wetFor > t); window.__nodraw = 0; sendIt.world.draw(sendIt.state, 0.0001); const s = sendIt.state, q = Flight.pilot(s); return [ok, sendIt.mode, s.why, +(q.y - Flight.FEET).toFixed(2), +q.y.toFixed(2), +s.pitch.toFixed(2), +s.bank.toFixed(2), +s.speed.toFixed(1), +wetFor.toFixed(2), Math.round(s.z)]; }, +start + i * step); console.log(JSON.stringify(r)); shots.push((await page.screenshot({ type: 'jpeg', quality: 90 })).toString('base64')); await page.evaluate(() => { window.__nodraw = 1; }); }
+  const seen = errors.join('\n') || 'no page errors'; const wide = width > height; await page.setViewportSize({ width: wide ? width * 2 : width * n, height: wide ? height * Math.ceil(n / 2) : height }); await page.setContent('<body style="margin:0;display:flex;flex-wrap:wrap">' + shots.map(s => `<img width=${width} src="data:image/jpeg;base64,${s}">`).join('')); await page.waitForTimeout(300); await page.screenshot({ path: out, type: 'jpeg', quality: 85 }); console.log(seen); await close();
+})();

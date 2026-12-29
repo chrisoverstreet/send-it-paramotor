@@ -1,0 +1,6 @@
+// Pictures of pilots in 3D. node pilots.js <dir> <out> <view> [ids] [motor]
+(async()=>{const [,,dir,out,view='face',ids,motor]=process.argv;const {page,errors,close}=await require('./browser.js')(dir,{width:420,height:360,scale:1});
+const all=ids?ids.split(','):await page.evaluate(()=>Object.keys(Avatar.CAST)),H=['#f2b632','#d9573f','#fbf0d9','#2f8f94','#4a6fa5','#ee7fa4','#7fa653','#2b3350'],S=['#2f8f94','#4a6fa5','#d9573f','#f29a2e','#7fa653','#8a6fae','#cdbb9d','#d9573f'];
+await page.evaluate(()=>{window.__hold=1;document.getElementById('start').hidden=true});const shots=[];
+for(let i=0;i<all.length;i++){await page.evaluate(([a,h,su,view,m])=>{const w=sendIt.world;w.pilot.dress({avatar:a,helmet:h,suit:su},GEAR.motors[m||'leafblower']);w.view=view;w.draw(sendIt.state,0,true)},[all[i],H[i],S[i],view,motor]);shots.push((await page.screenshot({type:'jpeg',quality:85})).toString('base64'))}
+await page.setViewportSize({width:1680,height:Math.ceil(all.length/4)*360});await page.setContent('<body style="margin:0;display:flex;flex-wrap:wrap">'+shots.map(s=>`<img src="data:image/jpeg;base64,${s}">`).join(''));await page.waitForTimeout(200);await page.screenshot({path:out,type:'jpeg'});console.log(errors.join('\n')||'ok');await close()})()

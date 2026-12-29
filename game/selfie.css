@@ -1,0 +1,7 @@
+/* The snapshot that drops in when the pilot takes a selfie: see selfie.js. Up high and to one side, clear of thumbs and of the messages. */
+#selfie { position: absolute; z-index: 3; left: var(--l); top: calc(var(--t) + 84px); width: 100px; box-sizing: border-box; padding: 5px 5px 0; background: #fffdf6; border: 3px solid #22304a; border-radius: 5px; box-shadow: 3px 4px 0 rgba(34, 48, 74, .35); pointer-events: none; opacity: 0; transform: translate(-150%, -10%) rotate(-22deg); transition: transform .3s ease-in, opacity .3s; }
+#selfie.on { opacity: 1; transform: rotate(-5deg); transition: transform .42s cubic-bezier(.2, 1.5, .4, 1), opacity .1s; }
+#selfie canvas { position: static; display: block; box-sizing: border-box; width: 100%; height: auto; border: 2px solid #22304a; background: #86c8d6; }
+#selfie p { margin: 0; padding: 2px 0 4px; font: 700 12px/1.15 Figtree, system-ui, sans-serif; color: #22304a; text-align: center; text-wrap: balance; }
+@media (max-height: 350px) and (orientation: landscape) { #selfie { width: 84px; } }
+@media (prefers-reduced-motion: reduce) { #selfie, #selfie.on { transform: rotate(-5deg); transition: opacity .2s; } }

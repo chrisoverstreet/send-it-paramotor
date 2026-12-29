@@ -1,0 +1,10 @@
+/* The length switch on the Fly tab, and the cloud between two stretches of a course (lengths.js) */
+#lengths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:3px solid var(--ink);border-radius:8px;overflow:hidden;background:#fff8e6}
+#lengths button{border:0;border-radius:0;box-shadow:none;background:none;min-height:44px;padding:4px 6px;display:grid;align-content:center;font-weight:500;font-size:14px;line-height:1.15}
+#lengths button+button{border-left:3px solid var(--ink)}#lengths button:active{transform:none}#lengths b{font-size:15px}
+#lengths [aria-pressed=true]{background:#ffdc7d;box-shadow:inset 0 -5px 0 var(--hot)}#lengths button:focus-visible{outline-offset:-5px}
+#cloud{position:fixed;inset:0;pointer-events:none;visibility:hidden;opacity:0;background:#fffaec}
+#cloud.in{visibility:visible;opacity:1;transition:opacity .75s ease-in}
+#cloud.out{visibility:visible;opacity:0;transition:opacity .9s ease-out .1s}
+#cloud p{position:absolute;top:calc(var(--t) + 78px);left:50%;transform:translateX(-50%) rotate(-1.5deg);width:max-content;max-width:min(78vw,440px);margin:0;padding:9px 16px 8px;background:var(--sun);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font:400 clamp(17px,5vmin,25px)/1.15 "Bowlby One",Impact,sans-serif;text-align:center;text-wrap:balance}
+@media(max-height:400px) and (orientation:landscape){#lengths button{min-height:40px}#lengths b{font-size:14.5px}}

@@ -1,0 +1,20 @@
+/* The Friends panel, the welcome from a share link, and the parts friends add to the leaderboard. The shared panel look is in account.css. */
+.count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:4px;border-radius:11px;background:var(--hot);color:#fff;font:700 14px/1 Figtree,system-ui,sans-serif}
+#friends .body{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:0;border-top:3px solid var(--ink)}
+#friends .mineLink{overflow:auto;padding:14px;display:grid;gap:10px;align-content:start;border-right:3px solid var(--ink)}#friends .mineLink .go{font-size:17px;padding:12px}#friends .mineLink p{font-size:14px}
+#friends .findMe{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}#friends .findMe input{flex:none;width:24px;height:24px;min-height:0;margin:0;accent-color:var(--hot)}
+#friends .find{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0}#friends .find>input{margin:12px;width:auto;-webkit-appearance:none;appearance:none}
+#friends .people{overflow:auto;overscroll-behavior:contain}#friends .none{padding:14px 18px;text-wrap:balance}#friends .note{padding:0 16px 8px;font-weight:700;overflow-wrap:anywhere}#friends .note:empty{display:none}
+#friends h3{margin:0;padding:10px 14px 4px;font:700 14px/1.2 Figtree,system-ui,sans-serif}
+#friends ul{list-style:none;margin:0;padding:0}#friends li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 12px;border-bottom:2px solid #22304a22}#friends li img{width:40px;height:40px;display:block}
+#friends .who b,#friends .who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#friends .who span{font-size:14px;opacity:.8}
+#friends .do{display:flex;align-items:center;gap:6px}#friends .do button:not(.plain){box-shadow:none;border-width:2px}#friends .yes{background:var(--sun)}#friends .asked{font-size:14px;font-weight:700;opacity:.8}
+#friends.guest{height:fit-content;width:min(460px,calc(100vw - var(--l) - var(--r)))}#friends.guest .body{display:block}#friends.guest .people{padding:16px 18px;display:grid;gap:14px}#friends.guest .note{padding:0}
+#invited{height:fit-content;width:min(480px,calc(100vw - var(--l) - var(--r)))}#invited .body{padding:4px 18px 18px;display:grid;gap:14px;overflow:auto}#invited .from{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}#invited .from img{width:84px;height:84px}#invited .from div{display:grid;gap:8px}
+#toast{position:fixed;inset:auto 0 auto 0;top:calc(var(--t) + 6px);width:fit-content;max-width:calc(100vw - 40px);margin:0 auto;padding:10px 16px;color:var(--ink);background:var(--sun);border:3px solid var(--ink);border-radius:8px;box-shadow:3px 3px 0 var(--ink);font-weight:700;display:none;z-index:9}#toast.on{display:block}
+#boards .everyone{display:flex;gap:7px;margin-right:auto}#boards .everyone button{box-shadow:none;border-width:2px;padding:8px 12px}
+#boards li{grid-template-columns:38px 40px minmax(0,1fr) auto auto}#boards li .pts{grid-column:5}
+#boards .add{width:36px;min-height:36px;padding:0;border-width:2px;box-shadow:none;font-size:20px;line-height:1}#boards .pal{font-size:14px;font-weight:700;opacity:.8}
+@media(max-width:640px){#friends .body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#friends .mineLink{border-right:0;border-bottom:3px solid var(--ink);grid-template-columns:1fr 1fr}#friends .mineLink p,#friends .findMe{grid-column:1/-1}}
+#friends .mineLink [data-do=live]{padding:12px 4px;font-size:16px;white-space:nowrap}
+@media(max-width:640px){#friends .mineLink [data-do=live]{grid-column:1/-1}}

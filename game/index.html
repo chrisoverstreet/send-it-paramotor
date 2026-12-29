@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Send It</title>
+<!-- link preview: what a chat shows for a link to the game. online/worker/ swaps this block on share links, so keep both comments. -->
+<meta property="og:type" content="website"><meta property="og:site_name" content="Send It">
+<meta property="og:title" content="Send It: the paramotor game">
+<meta property="og:description" content="Pull the toggles, dodge the alligators, try to land on your feet. Free, in your phone's browser.">
+<meta property="og:url" content="https://senditppg.com/">
+<meta property="og:image" content="https://senditppg.com/links/game.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A cartoon pilot under a striped wing, flying a paramotor">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /link preview -->
+<meta name="description" content="A free paramotor game for your phone. Slalom rivers, canyons and dunes, collect diamonds, and send it.">
+<link rel="icon" href="links/icon.png"><link rel="apple-touch-icon" href="links/icon.png"><meta name="apple-mobile-web-app-title" content="Send It"><meta name="theme-color" content="#86c8d6">
+<meta name="claude:search" content="A 3D powered paragliding (paramotor) flying game for phones, played with two thumbs. Choose one of eight cartoon pilots, a wing and a motor, unlock more as you score, then fly four levels that open one after another: a river slalom with alligators, a snowy mountain pass with a yeti, sand dunes with flamethrowers and a giant worm, and a beach with sharks and jet skis. Hop over and dive under things, collect diamonds, crash comically and climb the leaderboard. Comic-book look, seen from behind the pilot.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ears.css">
+<link rel="stylesheet" href="gear/paint.css">
+<link rel="stylesheet" href="account/account.css">
+<link rel="stylesheet" href="account/friends.css">
+<link rel="stylesheet" href="account/safety.css">
+<link rel="stylesheet" href="lengths.css">
+<link rel="stylesheet" href="daily.css">
+<link rel="stylesheet" href="goals.css">
+<link rel="stylesheet" href="ghosts.css">
+<link rel="stylesheet" href="logbook.css">
+<link rel="stylesheet" href="polish.css">
+<link rel="stylesheet" href="clips.css">
+<link rel="stylesheet" href="selfie.css">
+<link rel="stylesheet" href="group/live.css">
+<link rel="stylesheet" href="getapp.css">
+</head><body>
+<canvas id="view"></canvas>
+<div id="wipe" aria-hidden="true"></div>
+<div id="touch"></div>
+<div id="cloud" aria-live="polite"><p></p></div>
+<div id="hud" hidden>
+  <div id="card" aria-hidden="true" hidden></div>
+  <div id="stats"><div><b id="alt">0</b><span>feet up</span></div><div><b id="mph">0</b><span>mph</span></div><div><b id="vs">0</b><span id="vsTxt">time</span></div></div>
+  <div id="motor"><span>Motor</span><div><b id="thrFill"></b><i id="thrDot"></i></div><span id="twist"><svg viewBox="0 0 40 26" aria-hidden="true"><path d="M37 22C35 3 14 0 7 17"/><path d="M1.5 9l5 10l10 -4.5"/></svg><span>Torque</span></span></div>
+  <div id="weight"><div><b></b><i></i></div><span id="weightT">Weight shift</span></div>
+  <div id="scoreBox"><span id="streak" hidden></span><i></i><b id="score">0</b><span class="sr">points</span></div>
+  <div id="menuBtns"><button id="toMenu">Menu</button></div>
+  <div id="msg" class="big" role="status"></div>
+  <button id="modeBtn" data-modes hidden>Controls</button>
+  <button id="bar" aria-pressed="false">Speed bar</button>
+  <button id="ears" aria-pressed="false" hidden>Big ears</button>
+  <div class="pad" id="padL"><div class="rail"></div><i id="knobL"></i><i class="pace" id="paceL" hidden></i></div>
+  <div class="pad" id="padR"><div class="rail"></div><i id="knobR"></i><i class="pace" id="paceR" hidden></i></div>
+</div>
+<div class="sheet home" id="start">
+  <header><h1>Send It</h1><div id="plate"><b id="who"></b><span id="ride"></span></div></header>
+  <main>
+    <nav role="tablist" aria-label="Menu"><button role="tab" id="tab-fly" aria-controls="page-fly">Levels</button><button role="tab" id="tab-pilot" aria-controls="page-pilot">Pilot</button><button role="tab" id="tab-gear" aria-controls="page-gear">Gear</button><button role="tab" id="tab-settings" aria-controls="page-settings">Settings</button><button role="tab" id="tab-help" aria-controls="page-help">More</button></nav>
+    <section role="tabpanel" id="page-fly" aria-labelledby="tab-fly"><div id="levels"></div><p id="levelNote"></p><div id="dailyLine"></div><div id="lengths" role="group" aria-label="Course length" hidden></div></section>
+    <section role="tabpanel" id="page-pilot" aria-labelledby="tab-pilot" hidden><div id="faces" role="group" aria-label="Pilot"></div><p id="bio"></p><label class="line" for="nameBox"><span>Name</span><input id="nameBox" maxlength="16" autocomplete="nickname" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="What do they call you?"></label><div class="line"><span>Helmet</span><div class="dots" id="helmets" role="group" aria-label="Helmet color"></div></div><div class="line"><span>Suit</span><div class="dots" id="suits" role="group" aria-label="Suit color"></div></div></section>
+    <section role="tabpanel" id="page-gear" aria-labelledby="tab-gear" hidden><div id="goal"></div><div id="wings" class="picks" role="group" aria-label="Wing"></div><div id="motors" class="picks" role="group" aria-label="Motor"></div><div id="specs"></div></section>
+    <section role="tabpanel" id="page-settings" aria-labelledby="tab-settings" hidden><h2 id="controlsT">Controls</h2><div class="modes" role="radiogroup" aria-labelledby="controlsT"></div><p class="modeNote" role="status" hidden></p><h2>Sound</h2><div class="row"><button data-sound hidden>Sound</button></div></section>
+    <section role="tabpanel" id="page-help" aria-labelledby="tab-help" hidden><div id="account" class="row"></div><div id="extras"></div><h2>How to fly</h2><p>Slide a thumb down to pull that toggle and turn. The motor runs itself, and its torque pulls you left. The harder it works, the more the motor meter tips.</p><p><b>Hop:</b> pull both. <b>Dive:</b> pull both, then let go fast. Don't hold both for long, or the wing stalls and drops. If it starts to shake, let up.</p><p>Collect diamonds with your body or your wing. The pink ones are higher and pay more. Hit 10 in a row without a miss for a bonus that keeps growing. Skipping pinks is fine. Swing hard one way, then the other, for trick points, or keep swinging until you go over the top. Never brake on the speed bar. Double tap to pause.</p><p><b>Big ears:</b> where gold rings lead down below the route, hold the Big ears button (E on a keyboard, or both thumbs on the screen when you fly by tilt). The wingtips fold in and you drop fast. Let go to open them again.</p><p id="tiltHelp" hidden><b>Tilt:</b> tilt left or right to turn, back toward you to pull both brakes, and forward for the speed bar. However you hold the phone at the start counts as level.</p><p id="keys" hidden><b>Keyboard:</b> A and D turn, S pulls both brakes, W is the speed bar, P pauses. The arrow keys work too. The longer you hold, the stronger the pull. The mouse can drag the toggles.</p></section>
+    <footer><p id="flyLine" hidden></p><button class="go" id="fly"></button><button id="toHome">Back</button></footer>
+  </main>
+  <div id="player" hidden></div>
+</div>
+<div class="sheet" id="tiltAsk" role="dialog" aria-labelledby="tiltAskT" hidden><div><h2 id="tiltAskT">Fly by tilting</h2><p>Tilt your phone to steer, brake and speed up. Your phone may ask if the game can use motion. It's only for steering, so choose Allow.</p><div class="row"><button class="go" id="tiltYes">Use tilt</button><button id="tiltNo">Use my thumbs</button></div></div></div>
+<div class="sheet" id="modePick" role="dialog" aria-labelledby="modePickT" hidden><div><h2 id="modePickT">Controls</h2><div class="modes" role="radiogroup" aria-labelledby="modePickT"></div><p class="modeNote" role="status" hidden></p><button id="modeDone">Back</button></div></div>
+<div class="sheet" id="paused" role="dialog" aria-labelledby="pausedT" hidden><div><h2 id="pausedT">Hang time</h2><p>Double tap anywhere to keep flying.</p><div class="row"><button class="go" id="resume">Keep flying</button><button id="restart">Start over</button><button data-sound hidden>Sound</button><button id="pauseMode" data-modes hidden>Controls</button><button id="quit">Menu</button></div></div></div>
+<div class="sheet" id="crash" hidden><div><div id="debrief"><img id="mug" alt=""><p id="quip"></p></div><div id="report"><h2 id="crashT"></h2><p id="crashP"></p><p id="crashS"></p><div id="dailyResult"></div><div id="unlocked"></div><div id="moments"></div><div id="mark"></div><div id="afterFlight"></div><div class="row"><button class="go" id="carryOn" hidden>Try that again</button><button class="go" id="again">Send it again</button><button id="onward" hidden></button><button id="shareBtn">Share</button><button id="change">Menu</button></div></div></div></div>
+<script src="notes.js"></script>
+<script src="three.min.js"></script>
+<!-- The engine's lists come first, then everything that adds to them, then the game itself. New files go in the middle group. -->
+<script src="registry.js"></script><script src="player/player.js"></script><script src="player/avatars.js"></script><script src="flight.js"></script><script src="course.js"></script><script src="colors.js"></script>
+<script src="gear/darkside.js"></script><script src="gear/wings.js"></script><script src="gear/motors.js"></script><script src="gear/paint.js"></script>
+<script src="comic.js"></script><script src="jokes.js"></script><script src="lengths.js"></script><script src="daily.js"></script><script src="closecalls.js"></script><script src="engine.js"></script>
+<script src="obstacles/basics.js"></script><script src="obstacles/cast.js"></script><script src="obstacles/landing.js"></script><script src="obstacles/friends.js"></script><script src="obstacles/neighbors.js"></script><script src="obstacles/animals.js"></script><script src="obstacles/traffic.js"></script><script src="obstacles/river.js"></script>
+<script src="obstacles/dunes.js"></script>
+<script src="obstacles/beach.js"></script>
+<script src="secrets.js"></script>
+<script src="levels/practice.js"></script><script src="levels/river.js"></script>
+<script src="levels/dunes.js"></script>
+<script src="levels/beach.js"></script>
+<script src="obstacles/mountain.js"></script><script src="levels/mountain.js"></script>
+<script src="obstacles/iceland.js"></script><script src="levels/iceland.js"></script>
+<script src="obstacles/farm.js"></script><script src="levels/farm.js"></script>
+<script src="obstacles/canyon.js"></script><script src="levels/canyon.js"></script>
+<script src="obstacles/flyin.js"></script><script src="levels/flyin.js"></script>
+<script src="obstacles/towers.js"></script><script src="levels/towers.js"></script>
+<script src="account/config.js"></script><script src="account/invite.js"></script><script src="group/live.js"></script><script src="account/online.js"></script><script src="account/boards.js"></script><script src="account/safety.js"></script><script src="account/friends.js"></script>
+<script src="polish.js"></script><script src="look.js"></script><script src="pilot.js"></script><script src="wing.js"></script><script src="tumble.js"></script><script src="effects.js"></script><script src="flyers.js"></script><script src="world.js"></script><script src="sound.js"></script><script src="share.js"></script>
+<script src="selfie.js"></script>
+<script src="goals.js"></script>
+<script src="ghosts.js"></script>
+<script src="patches.js"></script><script src="logbook.js"></script>
+<script src="group/group.js"></script><script src="dailycard.js"></script>
+<script src="getapp.js"></script>
+<script src="lean.js"></script><script src="keyboard.js"></script><script src="tiltonly.js"></script><script src="wording.js"></script><script src="controls.js"></script><script src="modes.js"></script><script src="screens.js"></script><script src="ears.js"></script><script src="streak.js"></script><script src="flightlog.js"></script><script src="mp4.js"></script><script src="clips.js"></script><script src="clippanel.js"></script><script src="game.js"></script>
+</body></html>

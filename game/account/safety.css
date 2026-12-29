@@ -1,0 +1,18 @@
+/* Report and block, and Help and safety. The shared panel look is in account.css. */
+.panel .more,#safety .dots3{flex:none;display:grid;place-items:center;position:relative;width:24px;height:44px;min-height:0;padding:0;border:0;background:none;box-shadow:none}
+.panel .more i,#safety .dots3 i{width:5px;height:5px;border-radius:50%;background:var(--ink);box-shadow:0 -8px var(--ink),0 8px var(--ink)}
+.panel .more::after{content:"";position:absolute;inset:0 -8px}   /* a wider spot to hit than it looks */
+#pilotCard,#safety{height:fit-content;max-height:calc(100dvh - var(--t) - var(--b));width:min(460px,calc(100vw - var(--l) - var(--r)))}
+#pilotCard .body,#safety .body{overflow:auto;padding:4px 18px 18px;display:grid;gap:12px;align-content:start}#pilotCard form{display:grid;gap:12px}
+#pilotCard .from{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;font-size:20px;overflow-wrap:anywhere}#pilotCard .from img{width:52px;height:52px}
+#pilotCard .row,#safety .row{display:flex;gap:10px;flex-wrap:wrap}#pilotCard .row .go{font-size:17px;padding:12px 16px}#pilotCard .small{font-size:14px}
+#pilotCard fieldset{margin:0;padding:0;border:0;display:grid}#pilotCard legend{padding:0;font-weight:700}
+#pilotCard .pick{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}#pilotCard .pick input{flex:none;width:24px;height:24px;min-height:0;margin:0;accent-color:var(--hot)}
+#pilotCard .note,#safety .note{font-weight:700}#pilotCard .note:empty,#safety .note:empty{display:none}
+#safety h3{margin:6px 0 -6px;font:700 17px/1.2 Figtree,system-ui,sans-serif}#safety a,#pilotCard a{color:inherit}#safety .dots3{display:inline-grid;height:24px;vertical-align:middle}
+#safety ul{list-style:none;margin:0;padding:0}#safety li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:2px solid #22304a22}#safety li img{width:40px;height:40px}#safety .who{flex:1;min-width:0}#safety .who b,#safety .who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#safety .who span{font-size:14px}#safety li button{box-shadow:none;border-width:2px}
+.mail{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mail a{font-weight:700;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}.mail button{box-shadow:none;border-width:2px}
+#boards li{grid-template-columns:38px 40px minmax(0,1fr) auto auto auto}#boards li .more{grid-column:5}#boards li .pts{grid-column:6}
+#live .crew li{grid-template-columns:40px minmax(0,1fr) auto auto}#live .crew li:has(.rank){grid-template-columns:24px 40px minmax(0,1fr) auto auto}#friends .do .more{margin-right:-6px}
+@media(max-width:640px){#boards li{gap:7px;padding-right:12px}#account.accountBtns{flex-wrap:wrap!important}#account.accountBtns button{flex:1 1 40%}}
+.panel{top:var(--t);bottom:var(--b)}   /* centered in the part of the screen that is clear of the notch */

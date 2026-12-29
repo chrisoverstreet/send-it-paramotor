@@ -1,0 +1,5 @@
+// Tells Cloudflare what to put online: the game folder, as it is. Goes in the top folder of the repository.
+// Only share links (/f/...) and group flights (/g/... and /live/...) go through online/worker/worker.js. Everything else is a plain file.
+// Room is a group flight's room. Never remove it or its migration once it has been online: taking it away needs a migration of its own.
+{ "name": "send-it", "workers_dev": true, "main": "./online/worker/worker.js", "compatibility_date": "2026-12-01", "assets": { "directory": "./game", "binding": "ASSETS", "run_worker_first": ["/f/*", "/g/*", "/live/*"] },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] }, "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }] }

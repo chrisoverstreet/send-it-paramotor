@@ -1,0 +1,23 @@
+/* Goes with polish.js: the level's title card, the wipe of print dots between screens, streak colors, and small bounces */
+#card{position:absolute;top:calc(var(--t) + 128px);left:0;right:0;display:grid;justify-items:center;gap:0;text-align:center;pointer-events:none}
+#card span{position:relative;z-index:1;background:var(--sun);border:3px solid var(--ink);padding:2px 11px 3px;font-weight:700;font-size:15px;line-height:1.2;transform:rotate(-2deg)}
+#card b{font:400 clamp(30px,11vmin,60px)/1 "Bowlby One",Impact,sans-serif;color:#fff;-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;transform:rotate(-2deg);max-width:calc(100vw - 32px);text-wrap:balance;margin-top:-3px}
+#card.on span{animation:slap .34s .28s cubic-bezier(.2,1.5,.5,1) both}#card.on b{animation:slap .4s .12s cubic-bezier(.2,1.4,.5,1) both}
+@keyframes slap{from{opacity:0;transform:rotate(5deg) scale(1.9)}60%{opacity:1}}
+/* A page of ink with an edge of print dots. Shut, it covers everything; opening, it slides away. Only its position moves, which costs a phone nothing */
+#wipe{position:fixed;inset:0;pointer-events:none;display:none;z-index:5;background:var(--ink)}
+#wipe::after{content:"";position:absolute;top:0;bottom:0;left:calc(100% - 1px);width:170px;background:radial-gradient(circle,var(--ink) 15.8px,#0000 16.6px) 0px 13px/52px 26px repeat-y,radial-gradient(circle,var(--ink) 13.8px,#0000 14.6px) 26px 0px/52px 26px repeat-y,radial-gradient(circle,var(--ink) 11.5px,#0000 12.3px) 52px 13px/52px 26px repeat-y,radial-gradient(circle,var(--ink) 9.2px,#0000 10.0px) 78px 0px/52px 26px repeat-y,radial-gradient(circle,var(--ink) 6.6px,#0000 7.4px) 104px 13px/52px 26px repeat-y,radial-gradient(circle,var(--ink) 4.1px,#0000 4.9px) 130px 0px/52px 26px repeat-y}
+#wipe.shut,#wipe.open{display:block}#wipe.open{animation:page .46s cubic-bezier(.5,0,.75,.6) both}
+@keyframes page{to{transform:translateX(calc(-100% - 172px));visibility:hidden}}
+/* The streak counter takes the color of the ribbons */
+#hud[data-heat="1"] #streak{background:var(--sun)}#hud[data-heat="2"] #streak{background:#f0508a;color:#fff}#hud[data-heat="3"] #streak{background:linear-gradient(90deg,#f0907a,#f7cf68,#a9d486,#7cc3d2,#b3a0dc)}
+#hud #streak.lost{background:var(--hot);color:#fff}
+/* Results and pause land on the page like a stamp */
+#crash:not([hidden])>div{animation:stamp .34s cubic-bezier(.2,1.4,.5,1)}#paused:not([hidden])>div{animation:stamp .22s cubic-bezier(.2,1.3,.5,1)}
+@keyframes stamp{from{opacity:0;transform:translateY(26px) rotate(-2.5deg) scale(.86)}}
+@media(prefers-reduced-motion:reduce){#wipe{display:none!important}#card.on *,#crash>div,#paused>div{animation:none!important}}
+/* While the title card is up the pilot has the screen to themselves; there's nothing to press yet */
+#padL,#padR,#modeBtn{transition:opacity .3s}.titled #padL,.titled #padR,.titled #modeBtn{opacity:0;pointer-events:none}
+#start.home:not([hidden]) h1{animation:title .5s cubic-bezier(.2,1.5,.5,1)}@keyframes title{from{opacity:0;transform:rotate(-9deg) scale(1.7)}}
+@media(prefers-reduced-motion:reduce){#start.home:not([hidden]) h1{animation:none}}
+@media(orientation:portrait){#card{top:calc(var(--t) + 142px)}}

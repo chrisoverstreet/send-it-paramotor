@@ -1,0 +1,6 @@
+/* Big ears: held with the left thumb, across from the speed bar. One above the other when the phone is upright. */
+#ears{position:absolute;bottom:var(--inB);left:min(var(--inL) + 160px,50% - 92px);width:86px;height:64px;padding:6px;pointer-events:auto;touch-action:none;border-radius:14px;font-size:14px;line-height:1.1}
+#ears[aria-pressed=true]{background:var(--hot);color:#fff}
+#ears.now{background:var(--sun);animation:bump .45s infinite}
+@media(orientation:portrait){#ears{left:calc(50% - 43px);bottom:calc(var(--inB) + 78px)}}
+@media(prefers-reduced-motion:reduce){#ears.now{animation:none}}

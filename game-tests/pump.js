@@ -1,0 +1,7 @@
+// Barrel rolls and wingovers by keys held through each swing, and by rocking the phone. node pump.js [gameFolder]
+(async()=>{const {page,close}=await require('./browser.js')(process.argv[2]);
+const r=await page.evaluate(async()=>{window.__hold=window.__nodraw=1;let clock=1e3;performance.now=()=>clock;const o={},key=(c,d)=>dispatchEvent(new KeyboardEvent(d?'keydown':'keyup',{code:c}));let g=0;const ev=()=>dispatchEvent(new DeviceOrientationEvent('deviceorientation',{alpha:0,beta:(screen.orientation.angle===90?g:-g),gamma:0}));
+let got=[];News.on('trick',t=>got.push(t.name));const iv=setInterval(ev,20);await Lean.ask();clearInterval(iv);
+for(const how of ['keys','tilt'])for(const w in GEAR.wings){sendIt.play('river',w,'leafblower');const s=sendIt.state,p=sendIt.course.points.find(p=>p.z<-420);Object.assign(s,{ground:false,up:true,rise:1,air:10,x:p.x,y:80,z:p.z,heading:p.heading,speed:s.wing.speed});if(how==='keys')Keyboard.key('KeyA');else Keyboard.touch();got=[];g=0;let hand=0,folds=0;
+for(let i=0;i<400&&sendIt.mode==='fly';i++){clock+=1000/30;s.y=Math.max(s.y,60);const left=w==='weekend'?Math.floor(i/48)%2:(how==='keys'?s.bankRate:s.bankRate-s.wing.quick**2*Math.sin(s.bank)*0.22)<=0;if(how==='keys'){key('KeyA',left);key('KeyD',!left)}else{if(i>45){hand+=Math.max(-8,Math.min(8,(left?-28:28)-hand))}g=hand;ev()}sendIt.advance(1/30);if(s.event==='collapse')folds++}
+key('KeyA',0);key('KeyD',0);o[how+' '+w]=[Wording.mode,got.join('+')||'none',folds]}return o});console.log(r);await close();process.exit(Object.values(r).every(x=>x[1]!=='none')?0:1)})()

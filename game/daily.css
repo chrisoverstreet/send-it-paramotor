@@ -1,0 +1,13 @@
+/* The daily flight's card on the Fly tab (daily.js, screens.js) */
+#levels .daily{position:relative;background:#cfe9ea}
+#levels .daily>i{position:absolute;top:5px;left:5px;padding:2px 7px 1px;background:var(--hot);color:#fff;border:2px solid var(--ink);border-radius:5px;font:400 12px/1.2 "Bowlby One",Impact,sans-serif;transform:rotate(-4deg)}
+/* In a row, it stays put at the left while the levels slide past */
+@media(orientation:landscape){#levels .daily{position:sticky;left:-4px;z-index:1;scroll-snap-align:none}}
+/* The result to paste in a chat (dailycard.js): on the results, and under the note on the Fly tab */
+#dailyResult,#dailyLine{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}#dailyLine{row-gap:3px}#dailyResult:empty,#dailyLine:empty,#crash.daily #mark{display:none}
+#dailyResult p,#dailyLine p{margin:0;flex:1 1 100%;font-size:14px;line-height:1.3}#dailyLine .won{font-weight:700}
+#dailyResult .strip,#dailyLine .strip{min-height:40px;padding:4px 8px;background:#fff8e6;box-shadow:none;border-width:2px;font:400 clamp(13px,2.1vw,18px)/1 "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif;letter-spacing:1px;white-space:nowrap}
+#dailyResult .send,#dailyLine .send{min-height:40px;padding:5px 12px;font-size:15px;background:var(--sun)}
+#dailyText{width:min(420px,92vw);padding:14px 16px;color:var(--ink);background:var(--paper);border:4px solid var(--ink);border-radius:10px;box-shadow:6px 6px 0 var(--ink)}#dailyText::backdrop{background:#22304a99}#dailyText h2{margin:0 0 8px;font-size:22px;color:#c4462f}#dailyText textarea{display:block;width:100%;box-sizing:border-box;margin-bottom:10px;font:500 16px/1.4 Figtree,system-ui,sans-serif;resize:none}
+@media(max-height:350px) and (orientation:landscape){#crash.daily #report{padding:9px 16px;gap:5px}#dailyResult .strip,#dailyResult .send{min-height:36px}}
+@media(max-width:420px){#dailyResult .strip,#dailyLine .strip{padding:4px 6px;letter-spacing:0}}

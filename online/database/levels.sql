@@ -1,0 +1,41 @@
+-- Written by make-levels.js. Run after schema.sql, and again whenever levels or gear change.
+insert into send_it.levels (id, base, par, fastest, overall) values
+  ('river-short', 5254, 115, 32, false),
+  ('river', 11440, 260, 71, true),
+  ('river-long', 16671, 375, 104, false),
+  ('dunes-short', 5610, 135, 36, false),
+  ('dunes', 12186, 285, 78, true),
+  ('dunes-long', 16374, 385, 106, false),
+  ('beach-short', 4872, 110, 28, false),
+  ('beach', 10828, 260, 67, true),
+  ('beach-long', 15259, 365, 94, false),
+  ('mountains-short', 5516, 125, 32, false),
+  ('mountains', 13290, 285, 75, true),
+  ('mountains-long', 18115, 400, 105, false),
+  ('iceland-short', 5976, 135, 34, false),
+  ('iceland', 12258, 285, 73, true),
+  ('iceland-long', 17888, 415, 106, false),
+  ('farm-short', 5142, 120, 31, false),
+  ('farm', 11864, 280, 73, true),
+  ('farm-long', 17138, 405, 106, false),
+  ('canyon-short', 5408, 130, 33, false),
+  ('canyon', 11964, 285, 73, true),
+  ('canyon-long', 16698, 390, 101, false),
+  ('flyin-short', 3992, 85, 22, false),
+  ('flyin', 11254, 275, 72, true),
+  ('flyin-long', 19056, 465, 121, false),
+  ('towers-short', 6856, 165, 42, false),
+  ('towers', 12156, 285, 74, true),
+  ('towers-long', 17570, 405, 105, false),
+  ('daily', 12909, 275, 42, false)
+  on conflict (id) do update set base = excluded.base, par = excluded.par, fastest = excluded.fastest, overall = excluded.overall;
+insert into send_it.gear (kind, id) values
+  ('wing', 'pudding'),
+  ('wing', 'noodle'),
+  ('wing', 'weekend'),
+  ('wing', 'badidea'),
+  ('wing', 'darkside'),
+  ('motor', 'espresso'),
+  ('motor', 'leafblower'),
+  ('motor', 'complaint')
+  on conflict do nothing;

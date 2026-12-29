@@ -1,0 +1,8 @@
+// Every crash has lines, every level a tune and a description, every sound that's asked for exists. node lines.js [gameFolder]
+require('./load.js')(process.argv[2]); const fs=require('fs'),dir=process.argv[2]||__dirname+'/../game',bad=[];
+for(const l of Object.values(LEVELS)){const C=COURSES[l.id]();if(!l.music)bad.push(l.id+': no music');if(!l.blurb)bad.push(l.id+': no blurb');if(!l.picture&&l.id!=='river'&&l.id!=='practice')bad.push(l.id+': no picture');
+for(const [list,all] of [[C.obstacles,OBSTACLES],[C.gates,GATES]])for(const t of new Set(list.map(o=>o.type))){const k=all[t];if(k.bump||k.easy||k.crash||/=>\s*false/.test(k.touches||''))continue;if(!Jokes.crash(t))bad.push(`${l.id}/${t}: no crash line`)}
+const s=[...C.obstacles].filter(o=>o.side&&(o.dodge??OBSTACLES[o.type].dodge)!==false).sort((a,b)=>a.s-b.s);s.forEach((o,i)=>{const n=s[i+1];if(n&&Math.sign(n.side)!==Math.sign(o.side)&&n.s-(OBSTACLES[n.type].meet||0)-o.s<38)bad.push(`${l.id}: ${o.type} and ${n.type} only ${Math.round(n.s-o.s)} m apart`)});}
+const src=['obstacles','levels','.'].flatMap(d=>fs.readdirSync(dir+'/'+d).filter(f=>/\.js$/.test(f)&&!/three/.test(f)).map(f=>fs.readFileSync(`${dir}/${d}/${f}`,'utf8'))).join('\n'),sound=fs.readFileSync(dir+'/sound.js','utf8');
+const plays=new Set([...src.matchAll(/Sound\??\.play\??\.?\('(\w+)'/g)].map(m=>m[1])),adds=new Set([...src.matchAll(/Sound\??\.add\('(\w+)'/g)].map(m=>m[1]));console.log('plays',[...plays].join(),'| adds',[...adds].join());for(const p of plays)if(!adds.has(p)&&!new RegExp(`\\b${p}: \\(n`).test(sound))bad.push('missing sound '+p);
+console.log(bad.join('\n')||'all good');
