@@ -31,24 +31,24 @@
   const bestKey = (id = course.id, length = course.trip) => id === 'practice' ? 'sendit-best' : 'sendit-best-' + id + (length === 'classic' ? '' : '-' + length);
   // Every flight starts on the line, either in the air or standing on the grass
   // Finished a level once? Then the full lessons stop and only short cues and the timing calls stay. Practice always teaches.
-  const seasoned = () => course.id !== 'practice' && Object.keys(Progress.get().finished).length > 0;
+  const seasoned = () => course.id !== 'practice' && !First.on(course.trip) && Object.keys(Progress.get().finished).length > 0;
   // from: a checkpoint to carry on from after a crash. Without one, it's a fresh flight.
   const begin = from => {
-    const { ground } = course.start, p = course.near(course.start.x, course.start.z);
-    Lean.level(); later = []; slow = 1; setBar(false); $('bar').hidden = !(learned.bar || seasoned());
+    const first = First.on(course.trip), { ground } = course.start, p = course.near(course.start.x, course.start.z);
+    Lean.level(); later = []; slow = 1; setBar(false); $('bar').hidden = first || !(learned.bar || seasoned());
     s = Flight.create(GEAR.wings[wingId], GEAR.motors[motorId], { x: p.x, z: p.z, heading: p.heading, y: ground ? course.surface(p.x, p.z) + Flight.FEET : p.y });
     if (ground) Object.assign(s, { ground: true, up: false, rise: 0, speed: 0, climbAngle: 0, throttle: 0 });
     input.throttle = s.throttle; leaving = landing = wasInside = false; place = null; input.guide = null; stood = ground ? 1.2 : 0; clock = done = drag = dragged = 0; glide = null;
     leg = 0; puffed = false; pinked = false; Legs.veil(false);
     fresh(from); called = ''; course.shape(s.wing, s.motor); world.view = null; world.stage.reset(); world.sky(Conditions.pick(course.id, course.trip)); if (from) rejoin(from); world.setWing(s.wing); world.pilot.dress(Player.get(), GEAR.motors[motorId]); world.draw(s, 0, true); show('fly'); document.activeElement?.blur();
     $('vsTxt').textContent = course.finishS ? 'time' : 'ft/min';
-    say(from ? 'Take two!' : ground ? (seasoned() ? 'Walk it up!' : 'Here comes the wing. Hands off for now') : 'Have fun', ground && !from ? 4 : 2.2); News.tell('start', { level: course.id, length: course.trip, daily: Daily.on(course.trip), wing: wingId, motor: motorId, restarted: !!from });
+    if (first) slow = 0.25; say(from ? 'Take two!' : first ? 'You\'re flying! Follow the diamonds' : ground ? (seasoned() ? 'Walk it up!' : 'Here comes the wing. Hands off for now') : 'Have fun', ground && !from ? 4 : 2.2); News.tell('start', { level: course.id, length: course.trip, daily: Daily.on(course.trip), wing: wingId, motor: motorId, restarted: !!from || first, again: !!from });
   };
 
   // Each cleared hop or dive is a checkpoint. A flight that carries on from one is for practice: it can finish a level and
   // earn career points for the new part, but it never counts as a best score or goes on the leaderboard.
   let checkpoint = null, restarted = false, banked = 0;
-  const fresh = from => { score = from ? from.score : 0; $('score').textContent = score; banked = score; restarted = !!from; checkpoint = from || null; steered = !!from; nudged = false; tricks = from ? { ...from.tricks } : {}; lastSwing = null; Streak.start(); };
+  const fresh = from => { score = from ? from.score : 0; $('score').textContent = score; banked = score; restarted = !!from || First.on(course.trip); checkpoint = from || null; steered = !!from; nudged = false; tricks = from ? { ...from.tricks } : {}; lastSwing = null; Streak.start(); };
   const rejoin = from => {
     const p = course.points.reduce((a, b) => Math.abs(b.s - from.s) < Math.abs(a.s - from.s) ? b : a); clock = from.clock; place = course.points.indexOf(p); leg = p.leg; world.stage.leg(leg); stood = 0;
     Object.assign(s, { x: p.x, y: p.y, z: p.z, heading: p.heading, ground: false, up: true, rise: 1, air: 10, speed: s.wing.speed, climbAngle: 0, throttle: 0.35, time: from.time }); input.throttle = 0.35; world.stage.move(s.time);
@@ -65,9 +65,9 @@
   const result = (title, text) => {
     text = Wording.of(text);
     const record = !restarted && score > best; if (record) save(bestKey(), best = score);
-    const day = Daily.on(course.trip), finished = !!done, got = Progress.land({ level: course.id, score: score - banked + (globalThis.Goals?.land({ score, finished, restarted }) || 0), finished: finished && !day && Progress.levelOpen(course.id) }), flown = Object.values(tricks).reduce((n, t) => n + t.points, 0), again = !done && !course.loop && checkpoint && steered ? checkpoint : null;
+    const day = Daily.on(course.trip), finished = !!done, got = Progress.land({ level: course.id, score: score - banked + (globalThis.Goals?.land({ score, finished, restarted }) || 0), finished: finished && !day && !First.on(course.trip) && Progress.levelOpen(course.id) }), flown = Object.values(tricks).reduce((n, t) => n + t.points, 0), again = !done && !course.loop && checkpoint && steered ? checkpoint : null;
     if (day && finished) Daily.finished(day);   // a daily earns points, but doesn't open the next level
-    screens.result({ daily: day, title, text, score, best, record, finished, got, level: course.id, restarted, tricks: flown, streak: Streak.best, unsteered: !steered, carryOn: again && (() => begin(again)), from: again?.name }); show('crash'); setBar(false); News.tell('result', { level: course.id, length: course.trip, daily: day, wing: wingId, motor: motorId, score, record, finished, restarted, tricks: flown, streak: Streak.best, time: clock });
+    screens.result({ first: First.on(course.trip), daily: day, title, text, score, best, record, finished, got, level: course.id, restarted, tricks: flown, streak: Streak.best, unsteered: !steered, carryOn: again && (() => begin(again)), from: again?.name }); show('crash'); setBar(false); News.tell('result', { level: course.id, length: course.trip, daily: day, wing: wingId, motor: motorId, score, record, finished, restarted, tricks: flown, streak: Streak.best, time: clock });
   };
   // Fire doesn't end a flight at once: the wing burns for a moment, then drops the pilot, and the reserve opens on the way
   // down. Water puts it out: see `hose` in obstacles/friends.js. Any obstacle or gate with burns: true sets the wing alight.
@@ -187,7 +187,7 @@
   const lessons = () => {
     if (called || $('msg').classList.contains('on')) return '';
     if (!learned.turn) return !seasoned() && s.air > 1.5 ? 'Slide one thumb down to turn that way' : '';
-    if ($('bar').hidden && basics()) { learned.bar = 1; save('sendit-learned', learned); $('bar').hidden = false; return 'New: speed bar. Tap it to go faster, but don\'t pull'; }
+    if ($('bar').hidden && basics() && !First.on(course.trip)) { learned.bar = 1; save('sendit-learned', learned); $('bar').hidden = false; return 'New: speed bar. Tap it to go faster, but don\'t pull'; }
     return '';
   };
   const coach = dt => {
@@ -253,7 +253,7 @@
   const MOST = Math.max(...Object.values(GEAR.motors).map(m => m.torque)); let twist = 0, pulled = 0;
   const torque = dt => {
     const now = s.ground || s.crashed ? 0 : s.throttle * s.motor.torque / MOST * (1 - Math.min(1, s.fresh / 2)); twist += (now - twist) * Math.min(1, dt * 6);
-    pulled = twist > 0.3 && !done ? pulled + dt : 0; if (pulled < 1 || called || (learned.torque || 0) >= 2 || !(seasoned() || learned.hop) || told === s || $('msg').classList.contains('on')) return;
+    pulled = twist > 0.3 && !done ? pulled + dt : 0; if (pulled < 1 || called || (learned.torque || 0) >= 2 || !(seasoned() || learned.hop) || told === s || First.on(course.trip) || $('msg').classList.contains('on')) return;
     told = s; learned.torque = (learned.torque || 0) + 1; save('sendit-learned', learned); say('Motor torque is pulling you left. Pull right a little', 3);
   };
   let told = null;
@@ -284,9 +284,10 @@
       }
       input.ears = Ears.held(course, keys, real); Ears.show(s, course, called);
       steering();
+      const hands = First.on(course.trip) ? First.steady(s, input) : input;
       for (owed += dt; owed >= STEP; owed -= STEP) {
         if (s.crashed) continue;
-        const { x, z } = Flight.pilot(s); Flight.step(s, input, STEP, course.surface, course.wet); if ((!s.ground || s.speed > 0.3) && !done) clock += STEP; react(); if (!s.crashed) collide(x, z); if (s.fire && !s.crashed && s.time > s.fire.until) crash(s.fire.why, s.fire.o);
+        const { x, z } = Flight.pilot(s); Flight.step(s, hands, STEP, course.surface, course.wet); if ((!s.ground || s.speed > 0.3) && !done) clock += STEP; react(); if (!s.crashed) collide(x, z); if (s.fire && !s.crashed && s.time > s.fire.until) crash(s.fire.why, s.fire.o);
       }
       clouds();
       if (course.finishS && !done && !s.crashed && !s.fire && input.guide.s >= course.finishS) finish();
@@ -334,7 +335,7 @@
   });
   const boot = () => {
     if (!globalThis.THREE) throw 0;
-    level = Math.max(0, load('sendit-quality', 0) - 1); setCourse('river');   // start near what this phone managed last time
+    level = Math.max(0, load('sendit-quality', 0) - 1); setCourse('river', First.due() ? First.TRIP : undefined);   // start near what this phone managed last time
     showMenu(); requestAnimationFrame(t => { last = t; frame(t); });
   };
   try { boot(); } catch (err) { console.error(err); screens.broken(); }

@@ -8,7 +8,7 @@ module.exports = async (dir = path.join(__dirname, '../game'), { width = 844, he
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), errors = [];
   const page = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, hasTouch: true, isMobile: true })).newPage();
   page.on('pageerror', e => errors.push(e.stack || e.message)); page.on('console', m => m.type() === 'error' && !/ERR_|Failed to load/.test(m.text()) && errors.push(m.text().slice(0, 1500)));
-  await page.addInitScript(() => { try { localStorage.setItem('sendit-tilt-told', 'true'); } catch {} const r = requestAnimationFrame; const mk = AudioContext.prototype.createDynamicsCompressor; AudioContext.prototype.createDynamicsCompressor = function () { return window.__tap = mk.call(this); }; window.requestAnimationFrame = f => window.__hold ? 0 : r(f); });
+  await page.addInitScript(() => { try { localStorage.setItem('sendit-tilt-told', 'true'); if (!window.name) localStorage.getItem('sendit-first') ?? localStorage.setItem('sendit-first', 'done'); } catch {} const r = requestAnimationFrame; const mk = AudioContext.prototype.createDynamicsCompressor; AudioContext.prototype.createDynamicsCompressor = function () { return window.__tap = mk.call(this); }; window.requestAnimationFrame = f => window.__hold ? 0 : r(f); });
   await page.goto(`http://localhost:${server.address().port}`, { waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.sendIt, null, { timeout: 60000 });
   return { page, errors, close: async () => { await browser.close(); server.close(); } };
 };

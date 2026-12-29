@@ -3,7 +3,7 @@
 // number of its own, so its start and its end land in one row. If you send anything new, say so in account/privacy.html.
 // Never sent from test copies, from Claude's private link, or when the browser asks not to be tracked.
 globalThis.Notes = (() => {
-  const VERSION = '2026-12-29 18:49';   // sync.sh writes the release here
+  const VERSION = '2026-12-29 18:50';   // sync.sh writes the release here
   const local = /^(localhost|127\.|192\.168\.|10\.|\[?::1)/.test(location.hostname);
   const on = () => { const url = globalThis.ONLINE?.url; return !!url && (!local || /localhost/.test(url)) && (!navigator.webdriver || local) && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1'; };
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -40,9 +40,9 @@ globalThis.Notes = (() => {
   const row = () => { const f = flight; return { kind: 'flight', id: f.id, level: f.level, length: f.length, daily: f.daily, wing: f.wing, motor: f.motor, restarted: f.restarted, group: f.group, before: f.before, nth: f.nth, controls: globalThis.Wording?.mode || null, ended: f.ended, why: f.why, at: f.at, seconds: whole(f.seconds), score: whole(f.score), landing: f.landing, fps: f.time > 2 ? whole(f.frames / f.time) : null, slow: f.time > 2 ? whole(f.slow / f.frames * 1000) / 10 : null }; };
   const post = () => { const now = JSON.stringify(row()); if (now !== flight.sent) { flight.sent = now; send({ ...row(), step: ++flight.step }); } };
   const close = how => { if (!flight) return; if (flight.ended === 'flying' || flight.ended === 'left') flight.ended = how; post(); flight = null; };
-  const begin = ({ level, length, daily, wing, motor, restarted }) => {
+  const begin = ({ level, length, daily, wing, motor, restarted, again = restarted }) => {
     close('quit'); flown++; last = 0;
-    flight = { id: uuid(), level, length: daily ? 'daily' : length, daily: !!daily, wing, motor, restarted: !!restarted, group: globalThis.Live?.state === 'in', before: globalThis.Progress?.get().flights || 0, nth: flown, ended: 'flying', why: null, at: 0, seconds: 0, score: 0, landing: null, frames: 0, slow: 0, time: 0, step: 0 }; post();
+    flight = { id: uuid(), level, length: daily ? 'daily' : length, daily: !!daily, wing, motor, restarted: !!again, group: globalThis.Live?.state === 'in', before: globalThis.Progress?.get().flights || 0, nth: flown, ended: 'flying', why: null, at: 0, seconds: 0, score: 0, landing: null, frames: 0, slow: 0, time: 0, step: 0 }; post();
   };
   const listen = () => {
     if (!globalThis.News) return;

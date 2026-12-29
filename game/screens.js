@@ -43,9 +43,11 @@ globalThis.makeScreens = game => {
   const showPicked = (list, page) => { const box = $(list), b = box.querySelector('[aria-pressed=true]'); if (!b) return; const at = b.getBoundingClientRect(), row = box.getBoundingClientRect(), all = $(page).getBoundingClientRect(); const pin = box.querySelector('.daily'), held = pin && pin !== b && getComputedStyle(pin).position === 'sticky' ? pin.offsetWidth + 8 : 0; box.scrollLeft += at.left - row.left - held - (row.width - held - at.width) / 2; if (at.bottom > all.bottom) $(page).scrollTop += at.top - all.top - 12; };
   // A race someone was invited to (ghosts.js). The big button starts it, until the Levels page is opened. now: start it at once, from a tap
   let dare = null; News.on('dare', d => { dare = d; if (game.mode !== 'menu') return; flyButton(); if (d?.now) $('fly').click(); });
-  const flyButton = () => { LengthPick.draw(level, GEAR.wings[game.wing]); $('fly').textContent = dare ? dare.text : level === 'daily' ? 'Fly the daily' : LEVELS[level].fly || 'Fly ' + LEVELS[level].name.replace(/^./, c => c.toLowerCase());
+  // Somebody who has never flown gets the short first flight (first.js) from the big button, whatever level is picked, unless it's the practice field
+  const firstUp = () => First.due() && !LEVELS[level]?.free;
+  const flyButton = () => { LengthPick.draw(level, GEAR.wings[game.wing]); const first = firstUp(); $('fly').textContent = dare ? dare.text : first ? First.button : level === 'daily' ? 'Fly the daily' : LEVELS[level].fly || 'Fly ' + LEVELS[level].name.replace(/^./, c => c.toLowerCase());
     // One quiet line over the button, once there's something to say. A dot on Levels means today's daily flight is waiting.
-    const trip = LENGTHS.find(l => l.id === LengthPick.for(level)), best = level === 'daily' ? Daily.best(Daily.of()) : game.best(level, LengthPick.for(level)); $('flyLine').textContent = dare ? dare.line : [level === 'daily' ? LEVELS[Daily.of().level].name : LEVELS[level].free || trip.id === 'classic' && !best ? '' : trip.name, best ? 'best ' + num(best) : ''].filter(Boolean).join(', '); $('flyLine').hidden = !$('flyLine').textContent;
+    const trip = LENGTHS.find(l => l.id === LengthPick.for(level)), best = level === 'daily' ? Daily.best(Daily.of()) : game.best(level, LengthPick.for(level)); $('flyLine').textContent = dare ? dare.line : first ? First.line : [level === 'daily' ? LEVELS[Daily.of().level].name : LEVELS[level].free || trip.id === 'classic' && !best ? '' : trip.name, best ? 'best ' + num(best) : ''].filter(Boolean).join(', '); $('flyLine').hidden = !$('flyLine').textContent;
     $('tab-fly').classList.toggle('dot', !Daily.flown() && Object.keys(Progress.get().finished).length > 0); moreDot(); };
   const moreDot = () => $('tab-help').classList.toggle('dot', globalThis.Friends?.waiting > 0);   // a friend request is waiting for an answer
   News.on('friends', moreDot);
@@ -86,16 +88,18 @@ globalThis.makeScreens = game => {
 
   // How to fly is chosen in modes.js. The first Fly tap may ask to use tilt, and either answer starts the flight.
   const modes = makeModes(game);
-  $('fly').onclick = () => { const b = $('fly'), id = !dare ? level : dare.level === 'daily' ? 'daily' : dare; $('nameBox').blur(); return modes.ready(async () => { if (game.mode !== 'menu') return; dare = null; if (Player.isNew) Player.set({}); await go(b, id); }); };
+  $('fly').onclick = () => { const b = $('fly'), id = !dare ? firstUp() ? First.trip : level : dare.level === 'daily' ? 'daily' : dare; $('nameBox').blur(); return modes.ready(async () => { if (game.mode !== 'menu') return; dare = null; if (Player.isNew) Player.set({}); await go(b, id); }); };
 
   $('again').onclick = $('restart').onclick = game.again; $('resume').onclick = game.resume; $('toMenu').onclick = $('change').onclick = $('quit').onclick = () => { tab = 'fly'; game.menu(); };
   return {
     menu, get modes() { return modes.some; },
-    result: ({ daily, title, text, score, best, record, finished, got, level: id, restarted, tricks, streak, unsteered, carryOn }) => {
-      const p = Player.get(), mood = finished ? 'win' : 'crash', next = Progress.levelAfter(id), on = !daily && finished && next && Progress.levelOpen(next.id);
-      $('crashT').textContent = title; $('crashP').textContent = text; $('crashS').textContent = daily && !unsteered && !restarted ? Daily.said(daily, score, best, record) : `Score ${num(score)}${tricks ? `, with ${num(tricks)} from tricks` : ''}. ${streak >= 10 ? `Longest streak ${streak}. ` : ''}` + (unsteered ? 'Steer to start scoring.' : restarted ? 'You restarted partway, so it stays off the leaderboard.' : record && score ? 'New best!' : `Best ${num(best)}.`); $('mug').src = Avatar.picture(p, 240, mood); $('quip').textContent = Avatar.says(p.avatar, mood); $('crash').classList.toggle('won', finished);
+    result: ({ first, daily, title, text, score, best, record, finished, got, level: id, restarted, tricks, streak, unsteered, carryOn }) => {
+      const p = Player.get(), mood = finished ? 'win' : 'crash', next = Progress.levelAfter(id), on = !first && !daily && finished && next && Progress.levelOpen(next.id);
+      $('crashT').textContent = title; $('crashP').textContent = text; $('crashS').textContent = daily && !unsteered && !restarted ? Daily.said(daily, score, best, record) : `Score ${num(score)}${tricks ? `, with ${num(tricks)} from tricks` : ''}. ${streak >= 10 ? `Longest streak ${streak}. ` : ''}` + (unsteered ? 'Steer to start scoring.' : first ? finished ? 'Next, try a real takeoff.' : 'Nobody saw that.' : restarted ? 'You restarted partway, so it stays off the leaderboard.' : record && score ? 'New best!' : `Best ${num(best)}.`); $('mug').src = Avatar.picture(p, 240, mood); $('quip').textContent = Avatar.says(p.avatar, mood); $('crash').classList.toggle('won', finished);
       $('unlocked').innerHTML = [...(got.level ? [`<p>New level: <b>${got.level.name}</b></p>`] : []), ...got.gear.map(g => `<p>New ${g.kind}: <b>${g.name}</b></p>`)].join(''); $('mark').innerHTML = got.counts ? goal() : '';
       if (got.level) level = got.level.id; $('onward').hidden = !on; $('onward').className = on ? 'go' : ''; $('again').className = on ? '' : 'go'; $('again').textContent = finished ? 'Fly it again' : carryOn ? 'Start over' : 'Send it again'; $('carryOn').hidden = !carryOn; $('carryOn').onclick = carryOn; if (carryOn) $('again').className = ''; if (on) { $('onward').textContent = next.fly || 'Next: ' + next.name; $('onward').onclick = () => { level = next.id; go($('onward'), next.id); }; }
+      // After the first flight comes the real thing: whatever they came for, or the river
+      if (first && finished) { $('onward').hidden = false; $('onward').className = 'go'; $('again').className = ''; $('onward').textContent = level === 'daily' ? 'Fly the daily' : LEVELS.river.fly; $('onward').onclick = () => go($('onward'), level === 'daily' ? 'daily' : level = 'river'); }
     },
     broken: () => { $('start').querySelector('main').innerHTML = '<section><p>The 3D view could not start. Check your connection and reload, or try another browser.</p></section>'; }
   };

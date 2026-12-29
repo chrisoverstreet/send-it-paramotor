@@ -25,6 +25,7 @@ Plain scripts, no build step. `index.html` loads them in order; everything adds 
 | The pilot's selfies | `selfie.js`, `selfie.css` |
 | The App Store invite on an iPhone's browser, above Fly on the home screen | `getapp.js`, `getapp.css`. Off until `LIVE` is true, which waits for the app to be in the App Store. Check: `getapp.js` in game-tests |
 | Opening shot, title card, speed lines, wingtip ribbons, diamond pops, confetti, crash jolt, specks in the air | `polish.js`, `polish.css` |
+| A new player's very first flight | `first.js` |
 | Course layout from a level's data | `course.js` |
 | Big ears: the control, the calls, gold ring points | `ears.js`, `ears.css`; the drop's flying is in `flight.js`, its path and rings in `course.js` |
 | Three small goals: the list, the menu card, the strip in flight | `goals.js`, `goals.css` |
@@ -75,6 +76,8 @@ Each level draws in its own fresh world, so colors never leak from one to anothe
 **Scoring rules**: nothing scores until the player steers (one toggle more than the other, a lean, a pull in the air, or a proper takeoff): `steered` in `game.js`. Tricks pay less each time in a flight (`TRICKS` in `game.js`; `trick` carries `{ name, points, times }`) and nothing after the finish. Clearing a gate saves a checkpoint; "Try that again" after a crash calls `begin(from)`. Those flights have `restarted: true` in `start` and `result`: never a best score, never on the leaderboard, and only the new points count toward gear.
 
 **First flight**: `lessons()` in `game.js` teaches one thing at a time: take off, turn, hop, dive, then pink diamonds, and the speed bar button appears last. What a player knows is saved in `sendit-learned`. Use plain words in any message a new player can see.
+
+**The very first flight** (`first.js`): someone who has never flown gets one short flight that starts in the air and ends with a landing, with nothing solid to hit. `First.due()` says whether it's still waiting; finishing it uses it up, a crash doesn't. It is `COURSES.river('first')`, so `course.trip` and the news' `length` can be 'first'. `start` and `result` say `restarted: true` for it, so it has no best score, leaderboard or next level, but its points count toward gear (`again` in `start` is the real "carried on after a crash"). `First.steady` eases off big pulls on this flight only. Check: `first.js` in game-tests; tests that open the game fresh should set `sendit-first` to 'done'.
 
 **Diamonds over the pilot**: `clear: true` in `look.js` punches a fine mesh of holes in diamonds between the camera and the pilot.
 

@@ -6,7 +6,7 @@ const dir = process.argv[2] || path.join(__dirname, '../game'), out = process.ar
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
   const run = async (name, { ios = null, sensor = true, desktop = false, size = [844, 390] }, f) => {
     const page = await (await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: !desktop, isMobile: !desktop })).newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
-    await page.addInitScript(({ ios, sensor }) => { let tap = 0, open = !ios; if (!ios) for (const K of [DeviceOrientationEvent, DeviceMotionEvent]) delete K.requestPermission; addEventListener('click', () => { tap = 1; setTimeout(() => { tap = 0; }, 0); }, true); window.asked = 0;
+    await page.addInitScript(({ ios, sensor }) => { localStorage['sendit-first'] = 'done'; let tap = 0, open = !ios; if (!ios) for (const K of [DeviceOrientationEvent, DeviceMotionEvent]) delete K.requestPermission; addEventListener('click', () => { tap = 1; setTimeout(() => { tap = 0; }, 0); }, true); window.asked = 0;
       if (ios) DeviceOrientationEvent.requestPermission = async () => { window.asked++; if (!tap) throw new DOMException('no', 'NotAllowedError'); if (ios === 'granted') open = true; return ios; };
       if (sensor) setInterval(() => open && dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 45, gamma: 0 })), 16); }, { ios, sensor });
     await page.goto(`http://localhost:${server.address().port}`, { waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.sendIt); const ok = (n, yes, got) => { if (!yes) bad++; console.log(yes ? 'ok  ' : 'FAIL', name + ': ' + n, yes ? '' : JSON.stringify(got)); };

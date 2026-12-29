@@ -5,7 +5,7 @@
   const $ = id => document.getElementById(id), load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, save = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const el = (tag, text = '', cls = '', ...kids) => { const e = document.createElement(tag); if (text !== '') e.textContent = text; if (cls) e.className = cls; e.append(...kids); return e; };
   const num = n => Number(n || 0).toLocaleString('en-US'), share = (n, of) => of ? Math.round(n / of * 100) + '%' : '–', some = (n, one, many = one + 's') => `${num(n)} ${n === 1 ? one : many}`, mmss = t => t == null ? '' : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
-  const LENGTH = { short: ', short', long: ', cross-country', daily: ', daily flight' }, WHY = { splash: 'Hit the water', hard: 'Came down too steep', fast: 'Touched down too fast', bank: 'Still turning at touchdown', collapse: 'Wing collapsed', stall: 'Wing stalled' };
+  const LENGTH = { short: ', short', long: ', cross-country', daily: ', daily flight', first: ', first flight' }, WHY = { splash: 'Hit the water', hard: 'Came down too steep', fast: 'Touched down too fast', bank: 'Still turning at touchdown', collapse: 'Wing collapsed', stall: 'Wing stalled' };
   const WINGS = { pudding: 'Pudding', noodle: 'Spicy Noodle', weekend: 'Long Weekend', badidea: 'Bad Idea', darkside: 'Darkside' }, CONTROLS = { tilt: 'Tilt', thumbs: 'Thumbs', keys: 'Keyboard' };
   const words = w => { const t = String(w || 'unknown').replace(/([A-Z])/g, ' $1').toLowerCase(); return t[0].toUpperCase() + t.slice(1); }, why = w => WHY[w] || words(w);
   let names = {}, days = 7, data = null, picked = null;
