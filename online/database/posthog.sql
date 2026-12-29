@@ -7,7 +7,7 @@
 create extension if not exists pg_net with schema extensions;
 create extension if not exists pg_cron;
 
-create table if not exists send_it.posthog (one boolean primary key default true check (one), url text not null, token text not null, app boolean not null default false, since timestamptz not null default now());   -- app: notes from the iPhone app too. Only once the app's own privacy page names PostHog.
+create table if not exists send_it.posthog (one boolean primary key default true check (one), url text not null, token text not null, app boolean not null default false, since timestamptz not null default now());   -- app: notes from the iPhone app too. The app's Privacy link opens the website's page, which names PostHog.
 create table if not exists send_it.outbox (id uuid primary key default gen_random_uuid(), event jsonb not null, made timestamptz not null default now(), request bigint, asked timestamptz, tries int not null default 0);
 alter table send_it.posthog enable row level security;
 alter table send_it.outbox enable row level security;

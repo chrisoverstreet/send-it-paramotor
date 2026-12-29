@@ -3,7 +3,7 @@
 // number of its own, so its start and its end land in one row. If you send anything new, say so in account/privacy.html.
 // Never sent from test copies, from Claude's private link, or when the browser asks not to be tracked.
 globalThis.Notes = (() => {
-  const VERSION = '2026-12-29 16:54';   // sync.sh writes the release here
+  const VERSION = '2026-12-29 17:24';   // sync.sh writes the release here
   const local = /^(localhost|127\.|192\.168\.|10\.|\[?::1)/.test(location.hostname);
   const on = () => { const url = globalThis.ONLINE?.url; return !!url && (!local || /localhost/.test(url)) && (!navigator.webdriver || local) && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1'; };
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
