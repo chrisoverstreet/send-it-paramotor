@@ -16,7 +16,7 @@ Plain scripts, no build step. `index.html` loads them in order; everything adds 
 | Friends, share links, link previews | `account/friends.js`, `account/friends.css`, `account/invite.js`; pictures and level names in `links/`, made by `node ../online/worker/make-previews.js`. **Run it after adding a level**, or its links show the plain picture |
 | Sound and music | `sound.js`; a level's own tune goes in its level file |
 | Jokes, crash lines, bubbles | `jokes.js`, `comic.js`, `tumble.js`; an obstacle's own lines go next to the obstacle |
-| Menu, pause panel, results | `screens.js`, `style.css`. The home screen (`#start.home`) is only the title, the pilot, the Fly button and four small buttons. Chris found it cluttered before, so put new things on a page. A small dot on a button (class `dot`) says something is waiting there |
+| Menu, pause panel, results | `screens.js`, `style.css`. The home screen (`#start.home`) is only the title, the pilot, the Fly button, four small buttons and Sign in/out in the top corner (`#homeSign`, account/boards.js, which Chris asked for). Chris found it cluttered before, so put new things on a page. A small dot on a button (class `dot`) says something is waiting there |
 | Rules, scoring, coaching | `game.js` |
 | Flying | `flight.js` |
 | Thumbs, double tap | `controls.js`; reading the phone's tilt: `lean.js` |

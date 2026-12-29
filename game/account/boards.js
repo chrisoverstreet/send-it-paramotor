@@ -131,10 +131,11 @@
   });
   News.on('player', () => { if (!hi.hidden) drawHello(); }); News.on('start', () => { hi.hidden = true; });
 
-  // ---- Sign in or out, beside the name on the Pilot tab
+  // ---- Sign in or out: beside the name on the Pilot tab, and in the top corner of the home screen
   const line = document.createElement('div'), label = document.getElementById('nameBox').parentElement, inOut = document.createElement('button'); line.id = 'nameLine'; inOut.hidden = !Online.ready; label.before(line); line.append(label, inOut);
-  const drawLine = () => { inOut.textContent = Online.user ? 'Sign out' : 'Sign in'; inOut.disabled = false; };
-  inOut.onclick = () => { if (!Online.user) return openDoor(); inOut.disabled = true; Online.signOut(); };
+  const corner = document.createElement('button'); corner.id = 'homeSign'; corner.hidden = !Online.ready; document.querySelector('#start header').after(corner);
+  const drawLine = () => { for (const b of [inOut, corner]) { b.textContent = Online.user ? 'Sign out' : 'Sign in'; b.disabled = false; } };
+  inOut.onclick = corner.onclick = () => { if (!Online.user) return openDoor(); inOut.disabled = corner.disabled = true; Online.signOut(); };
 
   // ---- Menu buttons
   const spot = document.getElementById('account') || document.getElementById('player').appendChild(document.createElement('div'));

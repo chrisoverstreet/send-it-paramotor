@@ -1,5 +1,5 @@
 // The menu, the pause buttons and the results. The menu lists every level, wing and motor by itself, so new ones just appear.
-// The menu opens on the home screen: the pilot, one big Fly button and four small buttons that open the pages. Keep it that
+// The menu opens on the home screen: the pilot, one big Fly button, four small buttons that open the pages, and Sign in/out in the corner. Keep it that
 // way: anything new goes on a page, not on the home screen.
 // Put your own parts in #account (top of the More page) and #afterFlight (results) from your own file, using News.on('menu'),
 // News.on('result') and News.on('start'). A level can carry `blurb` (one line) and `picture` (SVG shapes on a 160 x 90 card).

@@ -55,3 +55,6 @@
 .lengths span{align-self:center;font-size:14px;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hello{position:fixed;z-index:20;top:calc(var(--t) + 8px);left:12px;right:12px;width:fit-content;max-width:min(calc(100vw - 24px),520px);margin:0 auto;display:flex;align-items:center;gap:4px;padding:8px 14px;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:8px;box-shadow:3px 3px 0 var(--ink)}
 #hello[hidden]{display:none}#hello p{margin:0}#hello .plain{flex:none;min-height:36px;padding:4px 6px}
+/* Sign in or out from the home screen: small, in the top corner, clear of the title and the notch */
+#homeSign{display:none}#start.home #homeSign:not([hidden]){display:block;position:absolute;z-index:1;top:var(--t);right:var(--r);min-height:44px;padding:6px 13px;font-size:15px}
+@media(max-width:480px) and (orientation:portrait){#start.home:has(#homeSign:not([hidden])) h1{font-size:12.8vw}}
