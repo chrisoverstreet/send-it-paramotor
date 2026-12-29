@@ -26,7 +26,7 @@ A small Swift app around the same game. There is no second copy of the game to l
 2. Supabase, Authentication, URL Configuration: add `sendit://signed-in` to the redirect addresses, or Google sign-in lands on the website instead of in the app.
 3. Supabase, Authentication, Providers: turn on Apple with the client ID `com.chrisoverstreet.sendit`. The app needs no secret for signing in.
 
-4. App Store Connect: the app itself, and an API key saved as the repository secrets `ASC_KEY`, `ASC_KEY_ID` and `ASC_ISSUER_ID`. Then pushing the version to send to the `testflight` branch builds, signs and uploads it (`testflight.sh`).
+4. App Store Connect: the app itself, and an API key saved as the repository secrets `ASC_KEY`, `ASC_KEY_ID` and `ASC_ISSUER_ID`. Then pushing the version to send to the `testflight` branch builds, signs and uploads it (`testflight.sh`). The build number is GitHub's run number plus 100, because Apple needs it to keep rising and the first repository got to 6.
 
 ## Before the App Store
 
