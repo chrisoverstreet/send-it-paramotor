@@ -965,10 +965,20 @@ begin
   end if;
 end $$;
 
+-- Asked by online/worker/alerts.js every 15 minutes, for the email to Chris. Open to all, so it gives away only one word:
+-- 'new' if a report came in during the 15 minutes up to p_to and none was already waiting from the 3 hours before, else 'waiting' or 'none'.
+create or replace function public.report_alert(p_to timestamptz) returns text language sql stable security definer set search_path = '' as $$
+  select case when not exists (select 1 from send_it.reports where settled is null) then 'none'
+    when p_to between now() - interval '1 hour' and now()
+      and exists (select 1 from send_it.reports where settled is null and at > p_to - interval '15 minutes' and at <= p_to)
+      and not exists (select 1 from send_it.reports where settled is null and at > p_to - interval '195 minutes' and at <= p_to - interval '15 minutes') then 'new'
+    else 'waiting' end
+$$;
+
 revoke all on function send_it.bare(text), send_it.report_note(text), send_it.need_watcher() from public;
-revoke all on function public.block_player(text), public.unblock_player(text), public.my_blocks(), public.report_player(text, text, text, text), public.report_group(text, text, text, text), public.may_group(text), public.reports(), public.settle(text, text, text) from public, anon, authenticated;
+revoke all on function public.block_player(text), public.unblock_player(text), public.my_blocks(), public.report_player(text, text, text, text), public.report_group(text, text, text, text), public.may_group(text), public.reports(), public.settle(text, text, text), public.report_alert(timestamptz) from public, anon, authenticated;
 grant execute on function public.block_player(text), public.unblock_player(text), public.my_blocks(), public.report_player(text, text, text, text), public.reports(), public.settle(text, text, text) to authenticated;
-grant execute on function public.report_group(text, text, text, text), public.may_group(text) to anon, authenticated;
+grant execute on function public.report_group(text, text, text, text), public.may_group(text), public.report_alert(timestamptz) to anon, authenticated;
 notify pgrst, 'reload schema';
 
 -- What's needed to cancel a player's Apple sign-in when they delete their account, which Apple requires of apps. Runs before join.sql. Safe to run again.

@@ -31,5 +31,6 @@ Hidden until Supabase can send the emails. To turn it on: set up the sender and 
 - Boards and friends know a player by tag. Group flights know a phone by `id`, a print of a secret pass the phone keeps (`print` in `worker/rooms.js`). The two are never matched, so suspending a player doesn't keep them out of a group, and the other way round.
 - The room asks `may_group` once for each phone that comes in. If the database can't answer in 1.5 seconds, it lets them in.
 - To release: in one go on the live database, `begin;` schema.sql, safety.sql, join.sql `commit;`, and only then publish the game. The other way round, reports fail and boards still work.
+- The email to Chris: `worker/alerts.js` runs every 15 minutes, asks `report_alert`, and emails hello@senditppg.com about a new report, plus a reminder at 14:00 UTC each day while any is waiting. The address must stay verified under Email Routing, Destination addresses, in Cloudflare. No key involved. To turn it off, take `triggers` out of wrangler.jsonc. Test: `game-tests/online/alerts.js`.
 - A suspended player who deletes the account and signs in again starts clean.
 - Tests: `safety-api.js`, and `safety-ui.js` (needs wrangler dev on 8787 with `--var DATA:http://localhost:8100`).

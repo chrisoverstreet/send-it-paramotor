@@ -1,6 +1,7 @@
 // Share links: /f/CODE and /f/CODE/river. Serves the game itself, with a link preview that says who it's from and their best score there.
 // Group flights (/g/... and /live/...) are answered by rooms.js. Everything else is a plain file and never comes through here (see wrangler.jsonc).
 import { Room, rooms, DATA, KEY } from './rooms.js';
+import { alerts } from './alerts.js';
 export { Room };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -12,6 +13,7 @@ const sender = async (code, level, day, env) => {
 };
 
 export default {
+  async scheduled(event, env) { await alerts(event.scheduledTime, env); },       // the email about player reports
   async fetch(request, env) {
     const live = await rooms(request, env); if (live) return live;
     const url = new URL(request.url), file = path => env.ASSETS.fetch(new URL(path, url.origin));
