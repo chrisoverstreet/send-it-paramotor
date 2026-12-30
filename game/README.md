@@ -23,7 +23,7 @@ Plain scripts, no build step. `index.html` loads them in order; everything adds 
 | Tilt only, keys, the words for each, and choosing between them | `tiltonly.js`, `keyboard.js`, `wording.js`, `modes.js` |
 | Drawing kit, land, water, plants, camera | `look.js`, `world.js` |
 | The pilot's selfies | `selfie.js`, `selfie.css` |
-| The App Store invite on an iPhone's browser, above Fly on the home screen | `getapp.js`, `getapp.css`. Off until `LIVE` is true, which waits for the app to be in the App Store. Check: `getapp.js` in game-tests |
+| The App Store invite on an iPhone's browser, above Fly on the home screen | `getapp.js`, `getapp.css`. `LIVE` in `getapp.js` turns it off. Check: `getapp.js` in game-tests |
 | Opening shot, title card, speed lines, wingtip ribbons, diamond pops, confetti, crash jolt, specks in the air | `polish.js`, `polish.css` |
 | A new player's very first flight | `first.js` |
 | Course layout from a level's data | `course.js` |
