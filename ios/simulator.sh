@@ -22,6 +22,8 @@ look flight "$(cat simulator-check.js)"; cp "$FILE" "$OUT/check.json" || true
 look cut "return 'ok'" "-cut YES"   # the first load is cut off partway, and the app has to open the page again
 look home "return 'ok'"; look signin "Panels.signIn(); return 'ok'"
 look settings "document.getElementById('tab-help').click(); document.getElementById('tab-settings').click(); return 'ok'"
+look first "sendIt.play('river', undefined, undefined, First.TRIP); await new Promise(ok => setTimeout(ok, 4000)); return sendIt.course.trip === First.TRIP && !sendIt.state.ground ? 'ok' : 'WRONG'"; ! grep -q WRONG "$FILE" || { echo "WRONG: the first flight didn't start in the air"; FAILED=1; }
+look night "localStorage.setItem('sendit-sky', '\"night\"'); if (!sessionStorage.getItem('again')) { sessionStorage.setItem('again', '1'); location.reload(); return ''; } sendIt.play('flyin', 'pudding'); await new Promise(ok => setTimeout(ok, 6000)); return 'ok'"
 look safety "Safety.open(); return 'ok'"; xcrun simctl terminate "$PHONE" $ID
 # Small copies in the log, for anyone who can read that but can't download files
 if [ -n "$CI" ]; then for f in "$OUT"/*.png; do sips -s format jpeg -s formatOptions 60 -Z 1100 "$f" --out /tmp/small.jpg > /dev/null; echo "PICTURE $(basename "$f" .png) $(base64 -i /tmp/small.jpg | tr -d '\n')"; done; fi
