@@ -113,6 +113,14 @@ The others are flown in legs with a cloud between them. Short is the takeoff, th
 - **Obstacles can be met from either end.** Use `o.heading` and `Cast.ahead(o)`, never world z. One that only works one way gets `oneWay: true` on its type and stays out of the way back.
 - Checks: `node lengths.js`; `play.js river pudding length=long shots=55%,70%`; and `LENGTH=long` in front of `traps.js`, `lazy.js`, `gates.js` and `speed.js`.
 
+## Changing conditions
+
+`conditions.js`: clear, sunset, windy, night and fog on every level. Only the picture changes, never handling, points or obstacles, so all of them share a leaderboard.
+- Which one: clear until a level is finished once, then the next in the list after each finish. The daily and group flights go by the date, the same for everyone. `first` and practice are always clear. The buttons on the Settings page (`#skies`) fix one for good; "Mix it up" is this rotation.
+- `look.js` draws sky, haze, water and light from the numbers in `art.mood`, so changing them needs no new shaders. `world.sky('night')` sets one; `world.late(k)`, 0 to 1, lets the light get later along a flight.
+- Every material gets the light and haze by itself, custom ShaderMaterials too. Something that shines at night: `material.glows = true` on a ShaderMaterial, or `material.defines = { GLOWS: 1 }` on a `toon` one. A shader that uses `art.water`'s code must multiply its own fixed colors by `mdLight`.
+- `Conditions.force = 'fog'` for testing. Check: `node conditions.js <level>` in game-tests flies the same flight under all five and compares the scores.
+
 ## Three small goals
 
 `goals.js` keeps three goals at a time. A finished one is replaced when the flight ends. They pay career points (gear), never flight score.
@@ -145,6 +153,7 @@ The humor is slapstick plus paramotor in-jokes, for teens and adults, clean enou
 
 - **Ready to use on any level**: `pilot` (an oncoming paramotor pilot; `look: 0-3`, `says: 'text'`), `geese` (fly into them for points), `gator` (`leap: 9` jumps to your height), `deer` (`perch: 7` puts it on a rock, `shades: true`), `boat` (`kind: 'sail'` or `'fishing'`), `sparrows`.
 - **Wingtip pilot**: `{ type: 'wingtip', z: -410, side: -1 }`. Someone slides in on that side, touches wingtips for 50 points, and veers off when the player turns. Put one or two spots on a level: each flight uses one at most, and about a third of flights use none. Choose a calm stretch: nothing solid within 16 m of the route on that side for 80 m, and no hop or dive for 60 m. `OBSTACLES.wingtip.always = true` brings one every flight, for testing.
+- **Electric rides** (`obstacles/rides.js`): `{ type: 'ride', on: 'board', z: -470, side: 13, go: 6.5, says: 'ride board' }`, also `wheel`, `scooter`, `bike`, and `rideRack`. Scenery only, never points or hits, and they don't move any diamonds, so leaderboards, dailies and ghosts stay valid. Options are at the top of the file. No brand names in the lines. Check: `rides.js` in game-tests looks for riders in water or running into things.
 - **Fire hose**: `{ type: 'hose', z: -712, from: -1 }`. An arc of water across the route at the player's height, from a pump on that side (`from: 1` is the right). It floats by itself on water. `side: 4.5` moves it off the route so they have to steer for it. There is only one in the whole game, in the dunes, because Chris asked for that: don't add more. The same goes for tornadoes and anything that looks like one: only the farm has one. Worth 25, or 100 when it puts out a burning wing. Nothing else within 14 m, and 50 m before a hop or dive.
 - **Fire**: put `burns: true` on any obstacle or gate and hitting it lights the wing instead of crashing. After 3.2 seconds the pilot drops and the reserve opens. A hose 30 m further on can save them; more than 34 m is too far for the slowest wing. While it burns, `state.fire` is set and nobody can finish or save a restart point.
 - **No repeats**: `Jokes.line('camel')` works through its whole list before anything comes back, even across flights, so longer lists are better. `Jokes.line('camel', 'Hello')` says Hello the first time. `Jokes.lines('quiet farm', [...])`, with the level's id, are thoughts that only come up on that level.
@@ -287,11 +296,3 @@ Every 3 to 5 flights the pilot lets go of one toggle, holds out a selfie stick a
 ## Report and block
 
 `account/safety.js`. Any list that shows another player puts `Safety.more(p)` in the row: the three dots that open Report and Block. `p` needs a `name` and either `tag` (an account) or `phone` (someone in a group flight). After a block or an unblock it tells News `blocked`, and the list should draw itself again. Someone blocked in a group flight comes through `fit` in group.js with `blocked: true`: no name, not drawn in the air, no radio calls. A new place that shows other people's names needs the dots too, since Apple requires it.
-
-## Changing conditions
-
-`conditions.js`: clear, sunset, windy, night and fog on every level. Only the picture changes, never handling, points or obstacles, so all of them share a leaderboard.
-- Which one: clear until a level is finished once, then the next in the list after each finish. The daily and group flights go by the date, the same for everyone. `first` and practice are always clear. The buttons on the Settings page (`#skies`) fix one for good; "Mix it up" is this rotation.
-- `look.js` draws sky, haze, water and light from the numbers in `art.mood`, so changing them needs no new shaders. `world.sky('night')` sets one; `world.late(k)`, 0 to 1, lets the light get later along a flight.
-- Every material gets the light and haze by itself, custom ShaderMaterials too. Something that shines at night: `material.glows = true` on a ShaderMaterial, or `material.defines = { GLOWS: 1 }` on a `toon` one. A shader that uses `art.water`'s code must multiply its own fixed colors by `mdLight`.
-- `Conditions.force = 'fog'` for testing. Check: `node conditions.js <level>` in game-tests flies the same flight under all five and compares the scores.

@@ -48,7 +48,9 @@
           { type: 'farmCue', does: 'rain', z: -1500 }, { type: 'farmCue', does: 'thunder', z: -1712, says: 'Forecast said dry. On Tuesday.' }, { type: 'farmCue', does: 'thunder', z: -1590 }, { type: 'baler', z: -1722, side: 17, beat: 0.4 },
           { type: 'hunter', z: -1765, side: 1.6, ammo: 'sink', hide: 'outhouse' },
           { type: 'silo', z: -1826, side: -8.5 }, { type: 'twister', z: -1960, side: 125, }, { type: 'farmCue', does: 'thunder', z: -1850 }, { type: 'pig', z: -2010, side: -7 }, { type: 'farmCue', does: 'combines', z: -2085 },
-          { type: 'pilot', z: -2182, side: 15, look: 2, dodge: false, says: 'I just came for the eggs' }, { type: 'duckWarden', z: -2292, side: -17 }]
+          { type: 'pilot', z: -2182, side: 15, look: 2, dodge: false, says: 'I just came for the eggs' }, { type: 'duckWarden', z: -2292, side: -17 },
+          // Chores, electric (obstacles/rides.js)
+          { type: 'ride', on: 'wheel', z: -540, side: -11, go: 6, secs: 5, look: 4, carry: 'eggs', says: 'ride eggs' }, { type: 'ride', on: 'board', z: -1100, side: 12, go: -4, secs: 7, look: 2, says: 'ride board' }, { type: 'ride', on: 'bike', z: -1470, side: -12, go: 6, secs: 5, look: 5, carry: 'dog', says: 'ride dog' }]
       };
     },
 

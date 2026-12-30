@@ -142,7 +142,9 @@
           { type: 'dolphin', z: -1800, side: 5 }, { type: 'dolphin', z: -1826, side: -4 }, { type: 'dolphin', z: -1850, side: 4.5 }, { type: 'thief', z: -1795 },
           { type: 'pilot', z: -218, side: 16, look: 1, dodge: false, says: 'The gulls know my name' }, { type: 'pilot', z: -1865, side: 24, look: 3, dodge: false, says: 'Did she say yes?' }, { type: 'boat', kind: 'fishing', z: -945, side: -17, h: 3.2, r: 2.4, dodge: false },
           { type: 'shout', z: -1135, side: -30, line: 11, says: 'She\'s going to love it!' }, { type: 'shout', z: -1722, side: -9, line: 1.5, says: 'Do you mind?' }, { type: 'shout', z: -1930, side: -30, line: 11, says: 'The cake is good, though' },
-          { type: 'racer', z: -200 }, { type: 'flock', z: -620, side: -45, up: 26 }, { type: 'flock', z: -1330, side: -50, up: 24 }, { type: 'surfer', z: -700, side: -36, look: 0 }, { type: 'surfer', z: -1000, side: 18, look: 1 }, { type: 'surfer', z: -1500, side: -22, look: 2 }, { type: 'surfer', z: -1900, side: 22, look: 0 }
+          { type: 'racer', z: -200 }, { type: 'flock', z: -620, side: -45, up: 26 }, { type: 'flock', z: -1330, side: -50, up: 24 }, { type: 'surfer', z: -700, side: -36, look: 0 }, { type: 'surfer', z: -1000, side: 18, look: 1 }, { type: 'surfer', z: -1500, side: -22, look: 2 }, { type: 'surfer', z: -1900, side: 22, look: 0 },
+          // Rolling along the sand (obstacles/rides.js)
+          { type: 'ride', on: 'bike', z: -345, side: -14, go: 6, secs: 6, look: 5, carry: 'surfboard', says: 'ride bike' }, { type: 'ride', on: 'board', z: -470, side: 13, go: 6.5, secs: 5, look: 0, says: 'ride board' }, { type: 'ride', on: 'wheel', z: -478, side: 16, go: 6.5, secs: 5.8, look: 3 }, { type: 'ride', on: 'wheel', z: -1408, side: 13, round: 5, look: 1, says: 'ride wheel' }
         ]
       };
     }

@@ -39,7 +39,12 @@
           { type: 'drone', z: -1392 }, { type: 'boat', kind: 'fishing', z: -1440, side: 6.5, h: 3.2, r: 2.4 }, { type: 'pilot', z: -1530, side: -9.5, look: 3 },
           // The loud end of the field
           { type: 'beanBag', what: 'pool', z: -1648, side: -4 }, { type: 'kiter', z: -1700, side: -8.5 }, { type: 'tubeDancer', z: -1752, side: -6.5, look: 3 },
-          { type: 'beanBag', what: 'toilet', z: -1996, side: 3 }, { type: 'flyinCue', z: -2058, secs: 4, sound: 'cheer' }, { type: 'pilot', z: -2140, side: 15, look: 2, dodge: false, says: 'Save me a pancake!' }, { type: 'flyinCue', z: -2110, sound: 'fireworks' }]
+          { type: 'beanBag', what: 'toilet', z: -1996, side: 3 }, { type: 'flyinCue', z: -2058, secs: 4, sound: 'cheer' }, { type: 'pilot', z: -2140, side: 15, look: 2, dodge: false, says: 'Save me a pancake!' }, { type: 'flyinCue', z: -2110, sound: 'fireworks' },
+          // Too windy to fly? Never too windy for these (obstacles/rides.js)
+          { type: 'ride', on: 'board', z: -152, side: 14, round: 6, look: 2, says: 'ride board' }, { type: 'ride', on: 'wheel', z: -588, side: 9, go: 7, look: 1 }, { type: 'ride', on: 'board', z: -596, side: 6.5, go: 7, look: 0, says: 'ride board' },
+          { type: 'ride', on: 'wheel', z: -812, side: -7, go: -5, secs: 7, look: 3, carry: 'motor', says: 'ride motor' }, { type: 'rideRack', z: -884, side: 8 }, { type: 'ride', on: 'scooter', z: -1000, side: -7, go: 5, run: 70, look: 4, carry: 'pancakes', says: 'ride pancakes' },
+          { type: 'ride', on: 'bike', z: -1630, side: 6.5, go: 6.5, look: 5, carry: 'dog', says: 'ride dog' }, { type: 'ride', on: 'wheel', z: -1637, side: 4.5, go: 6.5, look: 2, carry: 'wing' }, { type: 'ride', on: 'scooter', z: -1645, side: 8, go: 6.5, look: 0 },
+          { type: 'ride', on: 'board', z: -1890, side: -7.5, secs: 2.4, race: true, look: 3 }, { type: 'ride', on: 'wheel', z: -2152, side: -8.5, round: 4, look: 4 }]
       };
       return course;
     },

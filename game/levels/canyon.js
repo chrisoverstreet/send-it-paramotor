@@ -54,7 +54,9 @@
           { type: 'tumbleweed', z: -1232, side: 4.5 }, { type: 'tumbleweed', z: -1282, side: -4.5, beat: 1 }, { type: 'tumbleweed', z: -1334, side: 4.5, beat: 2 },
           { type: 'boulderRoll', z: -1405 }, { type: 'archPicnic', z: -1545 },
           { type: 'raft', z: -1672, side: -7.5, look: 2 }, { type: 'roadrunner', z: -1730, side: 21 }, { type: 'pilot', z: -1995, side: 9, look: 0, says: 'Is this the way out?' },
-          { type: 'duel', z: -1850 }, { type: 'wingtip', z: -375, side: 1 }, { type: 'wingtip', z: -1925, side: -1 }, { type: 'canyonCue', does: 'thunder', z: -1590 }, { type: 'canyonCue', does: 'echo', z: -1215 }, { type: 'canyonCue', does: 'thunder', z: -1770 }
+          { type: 'duel', z: -1850 }, { type: 'wingtip', z: -375, side: 1 }, { type: 'wingtip', z: -1925, side: -1 }, { type: 'canyonCue', does: 'thunder', z: -1590 }, { type: 'canyonCue', does: 'echo', z: -1215 }, { type: 'canyonCue', does: 'thunder', z: -1770 },
+          // Red rock, fat tires (obstacles/rides.js)
+          { type: 'ride', on: 'bike', z: -70, side: 12, go: 6, look: 1, says: 'ride bike' }, { type: 'ride', on: 'board', z: -150, side: -13, round: 6, look: 4, says: 'ride board' }
         ]
       };
     },
