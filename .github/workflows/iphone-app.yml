@@ -4,10 +4,10 @@ on:
   push: { branches: ['iphone-app*'], paths: ['ios/**', '.github/workflows/iphone-app.yml'] }
   workflow_dispatch:
 permissions: { contents: read }
-concurrency: { group: iphone-app, cancel-in-progress: true }
+concurrency: { group: iphone-app-arm, cancel-in-progress: true }
 jobs:
   simulator:
-    runs-on: macos-26-intel   # two to three times slower than macos-26, which often has no Mac free
+    runs-on: macos-26   # trying the other kind of Mac while no Intel one is free
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
