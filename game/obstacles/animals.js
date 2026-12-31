@@ -63,15 +63,17 @@ OBSTACLES.geese = {
   build: (kit, o, at) => {
     const { ball, cone, model } = Cast(kit), GREY = 0x9a8f86, NECK = kit.INK, PALE = kit.WHITE, spots = [[-3.4, 0, 1.5], [3.4, 0.2, 1.5], [-6.4, 0.4, 4.2], [6.4, -0.1, 4.4], [9.2, 0.3, 7]]; at.rotation.y = -o.heading; at.scale.setScalar(1.4); o.all = new kit.T.Group(); at.add(o.all);
     model(o.all, spots.flatMap(([x, y, z]) => [[ball(0.42, 0.8, 0.75, 1.6), (a, b, c, k) => k.set(b < -0.08 ? PALE : GREY), x, y, z], [new kit.T.CylinderGeometry(0.09, 0.14, 0.9, 6), NECK, x, y + 0.2, z - 0.9, -1.15], [ball(0.17, 0.9, 0.9, 1.2), (a, b, c, k) => k.set(b < 0 ? PALE : NECK), x, y + 0.42, z - 1.35], [cone(0.08, 0.3, 5), 0xf2923a, x, y + 0.38, z - 1.65, -Math.PI / 2], [ball(0.05), PALE, x - 0.12, y + 0.48, z - 1.42], [ball(0.05), PALE, x + 0.12, y + 0.48, z - 1.42], [cone(0.2, 0.4, 5), PALE, x, y + 0.05, z + 0.75, 1.6]]));
-    const wing = (x, y, z, d) => [new kit.T.ConeGeometry(0.42, 1.7, 4).scale(1, 1, 0.22).rotateX(Math.PI / 2).rotateY(d * Math.PI / 2), (a, b, c, k) => k.set(Math.abs(a) > 0.45 ? NECK : GREY), x + d * 1.05, y + 0.25, z];
-    o.wings = model(o.all, spots.flatMap(([x, y, z]) => [wing(x, y, z, -1), wing(x, y, z, 1)]));
+    const wing = (x, y, z, d) => [new kit.T.ConeGeometry(0.42, 1.7, 4).scale(1, 1, 0.22).rotateX(Math.PI / 2).rotateY(d * Math.PI / 2), (a, b, c, k) => k.set(Math.abs(a) > 0.45 ? NECK : GREY), x + d * (0.16 + 0.85), y + 0.1, z];
+    // All ten wings are one shape, to keep it to two draws. flap(angle) turns each one about its own shoulder, just inside the body
+    const shape = model(o.all, spots.flatMap(([x, y, z]) => [wing(x, y, z, -1), wing(x, y, z, 1)])).children[0].geometry, at3 = shape.attributes.position, rest = at3.array.slice(), each = at3.count / spots.length / 2;
+    o.flap = angle => { const c = Math.cos(angle), n = Math.sin(angle); for (let i = 0; i < at3.count; i++) { const w = Math.floor(i / each), [x, y] = spots[w >> 1], d = w % 2 ? 1 : -1, hx = x + d * 0.16, hy = y + 0.1, out = (rest[i * 3] - hx) * d, up = rest[i * 3 + 1] - hy; at3.setXY(i, hx + d * (out * c - up * n), hy + out * n + up * c); } at3.needsUpdate = true; };
   },
   bump: (o, { s, add, say }) => { if (o.with) return; o.with = s.time; add(50); say('Lead goose! +50', 1.6); Comic.burst('HONK!', () => ({ x: o.x + 3, y: o.base + 3, z: o.z })); News.tell('honk', { many: true }); s.bankRate += (o.side > 0 ? -1 : 1) * 0.35; },
   // Only counts near the middle of the flock, at its height
   touches: (o, me) => !o.with && Math.abs(me.y - o.base) < 4 && Math.hypot(me.x - o.x, me.z - o.z) < 6.5,
   move: (o, t) => {
-    const s = Cast.player(); if (!o.wings || !s) return; if (t < o.with || t < 0.05) o.with = 0;
-    o.wings.scale.y = Math.sin(t * 9) * 1.1 + 0.25; o.all.position.y = -Math.sin(t * 9) * 0.12;
+    const s = Cast.player(); if (!o.flap || !s) return; if (t < o.with || t < 0.05) o.with = 0;
+    o.flap(Math.sin(t * 9) * 0.5 + 0.12); o.all.position.y = -Math.sin(t * 9) * 0.12;
     if (o.with) {   // tuck in behind the player's shoulders, then peel off
       const k = t - o.with, off = k > 9 ? (k - 9) * 5 : 0, pull = Math.min(1, 0.02 + k * 0.03), x = s.x - Math.sin(s.heading) * 1, z = s.z + Math.cos(s.heading) * 1; o.x += (x + off - o.x) * pull; o.z += (z - o.z) * Math.min(1, pull * 2); o.base += (s.y + 0.4 + off * 0.8 - o.base) * pull; o.all.rotation.y = -(s.heading - o.heading);
       if (Cast.once(o, t, 'thanks', k > 2.2)) { Comic.bubble(Jokes.line('geese'), () => ({ x: o.x + 4, y: o.base + 1.4, z: o.z })); News.tell('honk'); }
