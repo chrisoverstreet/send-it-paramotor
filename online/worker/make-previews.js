@@ -1,4 +1,5 @@
-// Draws the pictures that chats show for links: one for the game, one per level, the icon, and links/levels.json with the levels' names for the worker.
+// Draws the pictures that chats show for links: one for the game, one per level, and links/levels.json with the levels' names for the worker.
+// links/icon.png is drawn by hand to match the iPhone app's icon, so it isn't made here.
 // Run it after adding a level or changing how the game looks.   node make-previews.js [gameFolder] [level,level]
 const fs = require('fs'), path = require('path'), dir = path.resolve(process.argv[2] || path.join(__dirname, '../../game')), only = process.argv[3]?.split(','), out = path.join(dir, 'links');
 (async () => {
@@ -23,11 +24,6 @@ const fs = require('fs'), path = require('path'), dir = path.resolve(process.arg
       window.__nodraw = 0; sendIt.world.draw(s, .001, true); window.__nodraw = 1;
     }, [title, level, pilots[i % pilots.length], wings[i % wings.length], i]);
     await page.screenshot({ path: path.join(out, file + '.jpg'), type: 'jpeg', quality: 80 });
-  }
-  if (!only || only.includes('icon')) {
-    await page.setViewportSize({ width: 180, height: 180 });
-    await page.evaluate(() => { document.getElementById('poster').innerHTML = `<div style="position:absolute;inset:0;background:#86c8d6"></div><img src="${Avatar.picture({ name: '', avatar: Object.keys(Avatar.CAST)[0], helmet: Player.HELMETS[0], suit: Player.SUITS[0] }, 180)}" style="position:absolute;inset:0;width:180px;height:180px">`; });
-    await page.waitForTimeout(300); await page.screenshot({ path: path.join(out, 'icon.png') });
   }
   console.log(fs.readdirSync(out).map(f => f + ' ' + Math.round(fs.statSync(path.join(out, f)).size / 1024) + ' KB').join('\n'), errors.join('\n')); await close();
 })();
