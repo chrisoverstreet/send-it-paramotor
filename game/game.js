@@ -112,17 +112,18 @@
     const me = Flight.pilot(s);
     if (done) return; swings();
     // A type can judge a hit its own way with touches(), and turn it into something other than a crash with bump()
+    const save = (name, at) => { if (steered && !s.fire) checkpoint = { s: at, name, score, clock, time: s.time, tricks: { ...tricks } }; };   // somewhere to carry on from after a crash
     for (const o of course.obstacles) {
       if (o.gone || (o.leg || 0) !== leg) continue; const type = OBSTACLES[o.type];
-      if (!(type.touches ? type.touches(o, me, s) : me.y - 1 < o.base + o.h && me.y > o.base - 1 && Math.hypot(me.x - o.x, me.z - o.z) < o.r + 0.7)) continue;
-      if (!type.bump) { if (type.burns) { ignite(o.type, o); continue; } return crash(o.type, o); }
-      type.bump(o, { s, me, say: (text, secs) => urgent() || say(text, secs), add, splash: world.splash, sparkle: world.sparkle, tell: News.tell }); if (s.crashed) return;
+      const hit = type.touches ? type.touches(o, me, s) : me.y - 1 < o.base + o.h && me.y > o.base - 1 && Math.hypot(me.x - o.x, me.z - o.z) < o.r + 0.7; if (!hit) continue;
+      if (!type.bump || hit === 'crash') { if (type.burns) { ignite(o.type, o); continue; } return crash(o.type, o); }
+      type.bump(o, { s, me, say: (text, secs) => urgent() || say(text, secs), add, splash: world.splash, sparkle: world.sparkle, tell: News.tell, save }); if (s.crashed) return;
     }
     collect(me); if (steered) Streak.step(s, course, leg, input.guide.s); globalThis.CloseCalls?.step(s, me, n => steered && add(n), (text, secs) => called || say(text, secs));
     for (const g of course.gates) {
       if ((g.leg || 0) !== leg) continue;
       const r = course.cross(g, me, px, pz, s.bank), hop = g.kind === 'hop'; if (!r) continue;
-      if (steered && !s.fire && (r === 'clear' || g.easy)) checkpoint = { s: g.s + 12, name: g.type, score, clock, time: s.time, tricks: { ...tricks } };
+      if (r === 'clear' || g.easy) save(g.type, g.s + 12);
       if (r === 'clear') { passed(g); News.tell('clear', { gate: g }); say(globalThis.Jokes?.line('clear ' + g.type) || globalThis.Jokes?.line(g.kind) || (hop ? 'Nice hop!' : 'Nice dive!')); }
       else if (g.easy) say(hop ? 'Poof! Pull both a bit sooner' : 'Poof! Pull both, then let go sooner', 2.4);
       else if (GATES[g.type].burns) ignite(g.type); else return crash(g.type);

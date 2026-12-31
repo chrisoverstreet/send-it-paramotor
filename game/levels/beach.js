@@ -1,5 +1,5 @@
-// Beach: run off a dune, over the crowd and the kites, out past the pier into the surf with the jet skis, back in under
-// the roller coaster, then out through a squall to a whale. The sea is on the left. Its obstacles are in obstacles/beach.js.
+// Beach: run off a dune, over the crowd and the kites, out past the pier into the surf with the jet skis, back in through
+// the rollercoaster's loop, then out through a squall to a whale. The sea is on the left. Its obstacles are in obstacles/beach.js.
 {
   const { smooth } = Course;
   const along = list => z => { let i = 0; while (i < list.length - 2 && z < list[i + 1][0]) i++; const [z0, a] = list[i], [z1, b] = list[i + 1]; return a + (b - a) * smooth(0, 1, (z0 - z) / (z0 - z1)); };
@@ -41,10 +41,11 @@
 
   const dress = kit => {
     const { T, art, toon, join, rnd, group, height, show, L, INK, MAIN, WHITE, POST, TRIM } = kit, { cyl, ball, cone, slab, person } = BEACH;
-    const TEAL = 0x2fa9a4, PINK = 0xf59ab0, WOOD = 0xc69a6b, SKIN = [0xf0c39b, 0xb97a50, 0x7a4c33], put = (list, z, d, o = {}) => list.push({ x: coast(z) + d, y: height(coast(z) + d, z), z, size: 1, turn: 0, color: 0xffffff, ...o });
+    const TEAL = 0x2fa9a4, PINK = 0xf59ab0, WOOD = 0xc69a6b, SKIN = [0xf0c39b, 0xb97a50, 0x7a4c33], park = kit.course.obstacles.filter(o => o.type === 'loopCoaster'), clear = q => !park.some(o => { const c = Math.cos(o.heading), n = Math.sin(o.heading), a = (q.x - o.x) * c + (q.z - o.z) * n, b = (q.z - o.z) * c - (q.x - o.x) * n; return Math.abs(a) < 90 && b > -9 && b < 42; }),   // nobody sunbathes under the rollercoaster
+      put = (list, z, d, o = {}) => list.push({ x: coast(z) + d, y: height(coast(z) + d, z), z, size: 1, turn: 0, color: 0xffffff, ...o });
     sea(kit); horizon(art);
     const still = toon({ vertexColors: true, flatShading: true }), swaying = toon({ vertexColors: true, flatShading: true, wind: 0.02 }), dancing = toon({ vertexColors: true, flatShading: true, wind: 0.045 }), pen = art.outline(0.0038, { most: 0.3 }), penWind = art.outline(0.0038, { most: 0.3, wind: 0.02 });
-    const many = (shape, material, list, far, ink, shadows = true, block = 150) => { for (const o of art.scatter(group, shape, material, list, block, shadows)) { show(o, -1e9, far); if (ink) show(art.twin(o, shape, ink), -1e9, 75); } };
+    const many = (shape, material, list, far, ink, shadows = true, block = 150) => { for (const o of art.scatter(group, shape, material, list.filter(clear), block, shadows)) { show(o, -1e9, far); if (ink) show(art.twin(o, shape, ink), -1e9, 75); } };
 
     // Beach camps: umbrella, towels, a sunbather and a cooler. Three colors to a group, with a ball and a sandcastle nobody
     // asked you to fly over. Groups keep the drawing cheap.
@@ -62,7 +63,7 @@
     { const palm = (sides, fronds) => join([...[0, 1, 2, 3].map(i => [new T.CylinderGeometry(0.24 - i * 0.03, 0.3 - i * 0.03, 2.1, sides, 1, true), i % 2 ? L.bark : 0x9a7558, i * i * 0.13, 0.95 + i * 1.95, 0, 0, 0, -0.08 - i * 0.07]),
         ...Array.from({ length: fronds }, (_, i) => { const a = i / fronds * 6.283, leaf = new T.ConeGeometry(0.62, 3.6, sides > 3 ? 4 : 3, 2, true); leaf.scale(1, 1, 0.16); leaf.translate(0, 1.7, 0); const q = leaf.attributes.position; for (let j = 0; j < q.count; j++) q.setZ(j, q.getZ(j) + q.getY(j) ** 2 * 0.13); leaf.computeVertexNormals(); leaf.rotateX(0.85 + (i % 2) * 0.3); leaf.rotateY(a); return [leaf, i % 2 ? L.trees[1][0] : L.trees[0][0], 1.5, 8, 0]; }), ...(sides > 3 ? [[new T.OctahedronGeometry(0.28), 0x7a5138, 1.7, 7.7, 0.2], [new T.OctahedronGeometry(0.26), 0x7a5138, 1.3, 7.7, -0.2]] : [])]), list = [];
       for (let z = 80; z > -2500; z -= 24) { put(list, z + rnd() * 8, 74.5, { turn: rnd() * 6.28, size: 0.85 + rnd() * 0.35 }); if (rnd() < 0.6) put(list, z + rnd() * 20, 120 + rnd() * 70, { turn: rnd() * 6.28, size: 0.9 + rnd() * 0.5 }); }
-      const near = palm(6, 9), far = palm(3, 7); for (const o of art.scatter(group, near, swaying, list, 170, true)) { show(o, -1e9, 95); show(art.twin(o, near, penWind), -1e9, 95); show(art.twin(o, far, swaying), 95, 620); }
+      const near = palm(6, 9), far = palm(3, 7); for (const o of art.scatter(group, near, swaying, list.filter(clear), 170, true)) { show(o, -1e9, 95); show(art.twin(o, near, penWind), -1e9, 95); show(art.twin(o, far, swaying), 95, 620); }
       const grass = []; for (let i = 0; i < 1500; i++) { const z = 90 - rnd() * 2450, d = z > -190 ? (rnd() < 0.5 ? 26 + rnd() * 20 : 72 + rnd() * 5) : 49 + rnd() * 22; put(grass, z, d, { size: 0.8 + rnd(), turn: rnd() * 6.28, color: L.grass[rnd() * 2 | 0] }); }
       many(art.tufts[0], art.grassy, grass.filter((_, i) => i % 3), 150, null, false); many(art.tufts[1], art.grassy, grass.filter((_, i) => i % 3 === 0), 150, null, false); }
 
@@ -125,9 +126,9 @@
     course: () => {
       const fine = []; for (let z = 50; z > -2350; z -= 1) fine.push([bend(z), lineY(z), z]);
       return {
-        loop: false, noEngine: [[-440, -660]], bend, fine, height, coast, water: true, start: { x: bend(0), z: 0, ground: true }, finish: -2010, landing: { from: 135, to: 330, top: 2.2 }, firstGem: -82, par: 260,
+        loop: false, noEngine: [[-440, -660], [-1360, -1440]], bend, fine, height, coast, water: true, start: { x: bend(0), z: 0, ground: true }, finish: -2010, landing: { from: 135, to: 330, top: 2.2 }, firstGem: -82, par: 260,
         gates: [{ type: 'bubbles', name: 'bubbles', z: -265 }, { type: 'pennants', name: 'pennants', z: -462 }, { type: 'pier', name: 'pier', z: -795 }, { type: 'planeBanner', name: 'banner', z: -1135, words: 'MARRY ME, DEBRA?' },
-          { type: 'coaster', name: 'coaster', z: -1410 }, { type: 'whale', name: 'whale', z: -1722 }, { type: 'planeBanner', name: 'banner2', z: -1930, words: 'SHE SAID NO. FREE CAKE' }],
+          { type: 'whale', name: 'whale', z: -1722 }, { type: 'planeBanner', name: 'banner2', z: -1930, words: 'SHE SAID NO. FREE CAKE' }],
         rings: [{ z: -205 }, { z: -385 }, { z: -735 }, { z: -855, up: 3 }, { z: -1180 }, { z: -1345 }, { z: -1665 }, { z: -1780, up: 5 }, { z: -1985 }],
         wingRows: [{ z: -165, side: 0 }, { z: -355, side: 6.5 }, { z: -690, side: -7 }, { z: -890, side: 5.5 }, { z: -1175, side: -5.5 }, { z: -1335, side: 6 }, { z: -1480, side: -7 }, { z: -1655, side: 5 }, { z: -1815, side: -6 }],
         obstacles: [
@@ -138,13 +139,14 @@
           { type: 'shark', z: -918, side: -6.5 },
           { type: 'jetski', z: -965, side: 5.5, look: 0 }, { type: 'jetski', z: -1010, side: -5.5, look: 1 }, { type: 'jetski', z: -1055, side: 5.5, look: 2 },
           { type: 'floatie', z: -1215, side: 7.5, look: 0 }, { type: 'floatie', z: -1268, side: -7.5, look: 1 }, { type: 'thief', z: -1295 },
+          { type: 'loopCoaster', z: -1410, sign: 'Grays Dominion' },   // fly through its loop (obstacles/coaster.js)
           { type: 'parasail', z: -1545, side: 8, look: 0 }, { type: 'parasail', z: -1605, side: -8, look: 1 },
           { type: 'dolphin', z: -1800, side: 5 }, { type: 'dolphin', z: -1826, side: -4 }, { type: 'dolphin', z: -1850, side: 4.5 }, { type: 'thief', z: -1795 },
           { type: 'pilot', z: -218, side: 16, look: 1, dodge: false, says: 'The gulls know my name' }, { type: 'pilot', z: -1865, side: 24, look: 3, dodge: false, says: 'Did she say yes?' }, { type: 'boat', kind: 'fishing', z: -945, side: -17, h: 3.2, r: 2.4, dodge: false },
           { type: 'shout', z: -1135, side: -30, line: 11, says: 'She\'s going to love it!' }, { type: 'shout', z: -1722, side: -9, line: 1.5, says: 'Do you mind?' }, { type: 'shout', z: -1930, side: -30, line: 11, says: 'The cake is good, though' },
           { type: 'racer', z: -200 }, { type: 'flock', z: -620, side: -45, up: 26 }, { type: 'flock', z: -1330, side: -50, up: 24 }, { type: 'surfer', z: -700, side: -36, look: 0 }, { type: 'surfer', z: -1000, side: 18, look: 1 }, { type: 'surfer', z: -1500, side: -22, look: 2 }, { type: 'surfer', z: -1900, side: 22, look: 0 },
           // Rolling along the sand (obstacles/rides.js)
-          { type: 'ride', on: 'bike', z: -345, side: -14, go: 6, secs: 6, look: 5, carry: 'surfboard', says: 'ride bike' }, { type: 'ride', on: 'board', z: -470, side: 13, go: 6.5, secs: 5, look: 0, says: 'ride board' }, { type: 'ride', on: 'wheel', z: -478, side: 16, go: 6.5, secs: 5.8, look: 3 }, { type: 'ride', on: 'wheel', z: -1408, side: 13, round: 5, look: 1, says: 'ride wheel' }
+          { type: 'ride', on: 'bike', z: -345, side: -14, go: 6, secs: 6, look: 5, carry: 'surfboard', says: 'ride bike' }, { type: 'ride', on: 'board', z: -470, side: 13, go: 6.5, secs: 5, look: 0, says: 'ride board' }, { type: 'ride', on: 'wheel', z: -478, side: 16, go: 6.5, secs: 5.8, look: 3 }, { type: 'ride', on: 'wheel', z: -1462, side: 13, round: 5, look: 1, says: 'ride wheel' }
         ]
       };
     }

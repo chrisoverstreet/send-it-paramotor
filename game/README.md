@@ -62,7 +62,7 @@ Each level draws in its own fresh world, so colors never leak from one to anothe
 
 **Obstacle**: `size {h, r}`, `crash: [title, text]`, `build(kit, o, at)`: add shapes to `at`, with y = 0 at its base. Optional:
 - `move(o, time, at)` sets `o.x`, `o.z`, `o.base` from the flight's clock. Never use real time, or pausing breaks it.
-- `touches(o, me, s)` decides a hit its own way
+- `touches(o, me, s)` decides a hit its own way; returning `'crash'` crashes even when the type has a `bump`. `roomy: true` keeps the clouds of the other lengths 95 m away. In `bump`, `save(name, s)` saves a restart point
 - `bump(o, { s, me, say, add, splash, sparkle, tell })` makes a hit something other than a crash. Set `o.gone = true` to hit it once.
 - `bake: false` when parts must move separately (otherwise they're merged into one shape for speed)
 
@@ -162,6 +162,7 @@ The humor is slapstick plus paramotor in-jokes, for teens and adults, clean enou
 - **Engine quits** (`engine.js`): in half of flights, once at most, for players who have finished a level. The spots are worked out from the course: a clear stretch between gates, at most 15 m up. Landing pays 200, 120 or 60, then the motor catches. Leave a stretch of 160 m or so without gates if you want it on your level, and list places nobody could land, such as tall corn, on the course as `noEngine: [[-690, -855]]` (z from and to). `state.out` is set meanwhile. Test with `Engine.always = true` and `Engine.spots(course, wing)`.
 - **Turn smoke** (thick and white, from the exhaust, after 1.5 seconds of hard turning) and wing fire are in `effects.js`: one draw each, and only while they show.
 - **Placing**: `side` makes the yellows lead around it; `dodge: false` turns that off. `line: 0` puts it at the route's height, `up` is above ground. Keep things about 45 m apart, 60 m before a bridge or wire, and off the pinks. On the type, `meet: 18` means it comes toward you and is met that much sooner, and `far` is how far away it's drawn.
+- **Rollercoaster loop** (`obstacles/coaster.js`): `{ type: 'loopCoaster', z: -1410, sign: 'Grays Dominion' }` stands across the route and is flown through: 100 clean, 50 if the wing scraped it, a crash if the pilot meets the track. It needs the route 9 to 13 m up, 88 m of room on the left (water is fine) and 56 m on the right. It moves no diamonds. Check: `coaster.js` in game-tests.
 - **Party games** (`obstacles/flyin.js`, fit any level): `beanBag` (`what: 'bin'`, `'pool'` or `'toilet'`; drops by itself, 50 or 25 points), `noodle` (five in a row on water, foot height), `shirtCannon` (`stand: 13`, +40), `drone` (+20), `tubeDancer`, `kiter`.
 - **Building one**: `const { ball, box, tube, cone, ring, eyes, person, model } = Cast(kit)`. `model(parent, parts)` makes one inked shape; give each moving part its own, and set `bake: false`. Face them toward +z with `at.rotation.y = -o.heading`. Make them about 1.4 times life size, or they're lost on a phone. `obstacles/river.js` has examples.
 - **Timing**: in `move(o, t)`, `Cast.cue(o, t, 2.5)` gives the seconds since the player came within 2.5 seconds of it, or -1 before. `Cast.once(o, t, 'name', when)` is true once per flight. `Cast.look(o)` turns a head toward the player.

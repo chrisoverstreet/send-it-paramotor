@@ -238,21 +238,6 @@ o.fins.rotation.y = -t * 0.9; o.fins.visible = k < 0 || k > 1;
     }
   });
 
-  gate('coaster', {
-    kind: 'dive', deep: true, edge: 5.5, ahead: 'Roller coaster ahead. Dive under it', crash: ['Please keep arms inside', 'You must be this tall to miss the coaster. Pull both toggles early, then let go fast.'],
-    build: (kit, g, at) => {
-      const { T, INK, MAIN, WHITE, TRIM, height } = kit, parts = [], from = -64, to = 62, rail = g.edge + 0.7, ground = x => min(0, height(g.x + cos(g.heading) * x, g.z + sin(g.heading) * x));
-      // The track runs level over the route, with a loop on the right and a hump on the left
-      const track = u => { if (u < 0.36) { const k = u / 0.36, x = from + k * (-22 - from); return [x, rail + 15 * sin(PI * (1 - k)) ** 2, 0]; } if (u < 0.62) return [-22 + (u - 0.36) / 0.26 * 50, rail, 0]; if (u < 0.86) { const a = (u - 0.62) / 0.24 * 2 * PI; return [28 + sin(a) * 10, rail + 10 * (1 - cos(a)), (a / PI - 1) * 1.8]; } return [28 + (u - 0.86) / 0.14 * (to - 28), rail, 1.8 * (1 - (u - 0.86) / 0.14)]; };
-      const N = 110; for (let i = 0; i < N; i++) { const a = track(i / N), b = track((i + 1) / N), len = hypot(b[0] - a[0], b[1] - a[1]), tilt = Math.atan2(b[1] - a[1], b[0] - a[0]), at3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; for (const s of [-0.9, 0.9]) parts.push([slab(len + 0.15, 0.24, 0.24), MAIN, at3[0], at3[1], at3[2] + s, 0, 0, tilt]); if (i % 2) parts.push([slab(0.3, 0.2, 2.6), WHITE, at3[0], at3[1] - 0.1, at3[2], 0, 0, tilt]); }
-      for (let i = -3; i < 7; i++) parts.push([slab(5, 1, 0.14), i % 2 ? INK : TRIM, i * 5 - 7, g.edge + 0.5, 1.4]);
-      for (let x = from; x <= to; x += 7) { if (abs(x) < 21) continue; const k = (x - from) / (-22 - from), top = x < -22 ? rail + 15 * sin(PI * (1 - k)) ** 2 : rail, low = ground(x); for (const z of [-1.7, 1.7]) parts.push([slab(0.4, top - low, 0.4), WHITE, x, (top + low) / 2, z]); parts.push([slab(0.24, 0.24, 3.6), WHITE, x, low + (top - low) * 0.55, 0]); if (x + 7 <= to && abs(x + 7) >= 21) parts.push([slab(0.2, hypot(7, rail - 4), 0.2), WHITE, x + 3.5, 2 + rail / 2, 1.7, 0, 0, Math.atan2(7, rail - 4)]); }
-      solid(kit, parts, at);
-      const cars = [0, 1, 2, 3].map(i => { const c = solid(kit, [[slab(3, 1, 1.9), [TEAL, TRIM, PINK, WHITE][i], 0, 0.8, 0], [slab(3.1, 0.2, 2), INK, 0, 0.35, 0], ...[-0.7, 0.7].flatMap(x => [-0.45, 0.45].flatMap(z => [[ball(0.32), SKIN[(i + (x > 0)) % 3], x, 1.8, z], [slab(0.1, 0.8, 0.1), SKIN[(i + (x > 0)) % 3], x - 0.1, 2.3, z + 0.3], [slab(0.1, 0.8, 0.1), SKIN[(i + (x > 0)) % 3], x - 0.1, 2.3, z - 0.3]]))], at); return c; });
-      cars.forEach((c, i) => each(c, kit, t => { const u = (t * 0.16 - i * 0.027 + 10) % 1, a = track(u), b = track(min(1, u + 0.004)); c.position.set(...a); c.rotation.z = Math.atan2(b[1] - a[1], b[0] - a[0]); }));
-    }
-  });
-
   gate('whale', {
     kind: 'hop', edge: -0.5, ahead: 'Whale ahead. A whole whale. Hop over it', crash: ['Moby Oops', 'The whale barely noticed. Pull both toggles about a second before it to hop over.'],
     build: (kit, g, at) => {
@@ -274,7 +259,6 @@ o.fins.rotation.y = -t * 0.9; o.fins.visible = k < 0 || k > 1;
   Jokes.lines('parasail', ['Is this included?', 'He won\'t let me DOWN!', 'It was half price!', 'I said NO dips!', 'Where\'s your boat?', 'I paid for ten minutes! It\'s been a day!', 'Can you call my hotel?', 'You have a motor?! Take me with you!']);
   Jokes.crashes('pier', [['Catch of the day', 'Eighty kilos, mostly motor. Pull both toggles about a second before the pier to hop over it.']]);
   Jokes.crashes('planeBanner', [['Wrapped up in the moment', 'Pull both toggles early, then let go fast to dive under the banner.'], ['Not your announcement', 'Pull both toggles early, then let go fast to dive under it.']]);
-  Jokes.crashes('coaster', [['No fast pass', 'Pull both toggles early, then let go fast to dive under the track.'], ['Souvenir photo: $24', 'You look surprised in it. Pull both early, then let go fast to dive under.']]);
   Jokes.crashes('whale', [['Call me an ambulance', 'Pull both toggles about a second before the whale to hop over it.'], ['Save the whale', 'From you. Pull both toggles about a second before it to hop over.']]);
   Jokes.lines('kite', ['Mom! His is bigger!', 'Higher! Higher!', 'That\'s cheating!', 'Is that allowed?']);
   Jokes.lines('jetski', ['WOOOOOO!', 'Race you!', 'Nice lawnmower!', 'My other jet ski is a boat!', 'Is that a leaf blower?']);

@@ -14,6 +14,7 @@ globalThis.Legs = (() => {
   const fuss = (def, z) => {
     let n = 0;
     for (const g of def.gates) if (g.z < z + 95 && g.z > z - 95) n += 12;
+    for (const o of def.obstacles || []) if (OBSTACLES[o.type].roomy && Math.abs(o.z - z) < 95) n += 12;
     for (const o of def.obstacles || []) { const d = Math.abs((o.z ?? 0) - z); if (d < 45 && !OBSTACLES[o.type].bump && Math.abs(o.side || 0) < 13) n += (45 - d) / 15; }
     for (const w of def.wingRows || []) if (w.z < z + 45 && w.z > z - 70) n += 2;
     return n;
