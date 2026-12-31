@@ -3,6 +3,7 @@
 # Needs BUILD (a number higher than the last one) or GitHub's RUN number, ASC_KEY, ASC_KEY_ID and ASC_ISSUER_ID.
 set -eo pipefail
 cd "$(dirname "$0")"; BUILD=${BUILD:-${RUN:+$((RUN + 100))}}; for v in BUILD ASC_KEY ASC_KEY_ID ASC_ISSUER_ID; do [ -n "${!v}" ] || { echo "$v is missing"; exit 1; }; done
+ASC_KEY_ID=$(tr -d "[:space:]" <<< "$ASC_KEY_ID"); ASC_ISSUER_ID=$(tr -d "[:space:]" <<< "$ASC_ISSUER_ID")   # a pasted secret can bring a space along
 KEY=$(mktemp -d)/key.p8; trap 'rm -f "$KEY"' EXIT; (umask 077; printf '%s\n' "$ASC_KEY" > "$KEY")
 SIGN=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
 # Archived without Apple's signature, because Xcode would sign an archive for development, which needs a phone registered with the account.

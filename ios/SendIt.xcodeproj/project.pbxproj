@@ -63,7 +63,7 @@
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES; }; };
 		A00000000000000000000014 /* Debug */ = { isa = XCBuildConfiguration; name = Debug; buildSettings = {
 			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; CODE_SIGN_ENTITLEMENTS = SendIt/SendIt.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = 8NLC4286K4;
-			CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = Info.plist;
+			CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = Info.plist;
 			INFOPLIST_KEY_CFBundleDisplayName = "Send It"; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
 			INFOPLIST_KEY_NSMotionUsageDescription = "Tilt your phone to steer."; INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "To save your flight pictures and clips.";
 			INFOPLIST_KEY_UIRequiresFullScreen = YES; INFOPLIST_KEY_UIStatusBarHidden = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
@@ -72,7 +72,7 @@
 		}; };
 		A00000000000000000000015 /* Release */ = { isa = XCBuildConfiguration; name = Release; buildSettings = {
 			ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; CODE_SIGN_ENTITLEMENTS = SendIt/SendIt.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = 8NLC4286K4;
-			CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = Info.plist;
+			CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = Info.plist;
 			INFOPLIST_KEY_CFBundleDisplayName = "Send It"; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
 			INFOPLIST_KEY_NSMotionUsageDescription = "Tilt your phone to steer."; INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "To save your flight pictures and clips.";
 			INFOPLIST_KEY_UIRequiresFullScreen = YES; INFOPLIST_KEY_UIStatusBarHidden = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
